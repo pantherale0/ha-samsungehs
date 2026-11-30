@@ -14,6 +14,7 @@ from homeassistant.components.switch import (
 from pysamsungnasa.helpers import Address
 from pysamsungnasa.protocol.enum import (
     AddressClass,
+    DataType,
     InSilence,
 )
 from pysamsungnasa.protocol.factory.messages.indoor import (
@@ -140,11 +141,15 @@ class SamsungEHSSwitch(SamsungEhsEntity, SwitchEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""
         await self._device.write_attribute(
-            self._message, value=self.entity_description.on_value
+            self._message,
+            value=self.entity_description.on_value,
+            mode=DataType.REQUEST,
         )
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
         await self._device.write_attribute(
-            self._message, value=self.entity_description.off_value
+            self._message,
+            value=self.entity_description.off_value,
+            mode=DataType.REQUEST,
         )

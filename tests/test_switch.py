@@ -4,6 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.core import HomeAssistant
+from pysamsungnasa.protocol.enum import DataType
 
 from . import Report, entity_id
 
@@ -39,6 +40,7 @@ async def test_switch(
     call = mock_nasa.return_value.devices["200000"].write_attribute.await_args
     assert message_id == call.args[0].MESSAGE_ID
     assert call.kwargs["value"] == bool(int(payload, 16))
+    assert call.kwargs["mode"] == DataType.REQUEST
 
 
 async def test_null_value(hass: HomeAssistant, report: Report) -> None:

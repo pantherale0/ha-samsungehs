@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from pysamsungnasa.protocol.enum import DataType
 
 from . import Report, entity_id
 
@@ -47,6 +48,7 @@ async def test_enum(
     call = mock_nasa.return_value.devices["200000"].write_attribute.await_args
     assert message_id == call.args[0].MESSAGE_ID
     assert call.kwargs["value"].value == int(raw, 16)
+    assert call.kwargs["mode"] == DataType.REQUEST
 
 
 async def test_invalid_option(hass: HomeAssistant, mock_nasa: MagicMock) -> None:
