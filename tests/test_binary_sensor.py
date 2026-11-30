@@ -2,6 +2,7 @@
 
 import pytest
 from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import Report, entity_id
 
@@ -21,6 +22,10 @@ pytestmark = pytest.mark.platforms("binary_sensor")
         ("100000", "four_way_valve", 0x801A, "00", "off"),
         ("200000", "indoor_thermo_on", 0x4028, "01", "on"),
         ("200000", "indoor_thermo_on", 0x4028, "00", "off"),
+        ("200000", "indoor_dhw_on", 0x408B, "01", "on"),
+        ("200000", "indoor_dhw_on", 0x408B, "00", "off"),
+        ("200000", "indoor_booster_heater_on", 0x4087, "01", "on"),
+        ("200000", "indoor_booster_heater_on", 0x4087, "00", "off"),
     ],
 )
 async def test_states(
@@ -39,3 +44,8 @@ async def test_states(
         hass.states.get(entity_id(hass, "binary_sensor", key, address)).state
         == expected
     )
+
+
+async def test_poll_dependencies(integration: MockConfigEntry) -> None:
+    """DHW operating and booster heater changes are not announced, so poll them."""
+    assert {0x408B, 0x4087} <= set(integration.runtime_data.messages_to_read["200000"])
