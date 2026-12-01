@@ -14,8 +14,10 @@ async def async_trigger_discovered_device(
 ) -> None:
     """Create a discovered device in Home Assistant from a NasaDevice."""
     address = device.address
-    if address.startswith("62") or any(
-        subentry.unique_id == address for subentry in entry.subentries.values()
+    if (
+        address.startswith("62")
+        or any(subentry.unique_id == address for subentry in entry.subentries.values())
+        or address.endswith("FFFF")
     ):
         return
     hass.config_entries.async_add_subentry(
