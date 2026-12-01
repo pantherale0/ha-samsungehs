@@ -19,6 +19,8 @@ from pysamsungnasa.protocol.enum import (
     DataType,
 )
 from pysamsungnasa.protocol.factory.messages.indoor import (
+    InFsv1061Message,
+    InFsv1063Message,
     InFsv2011OutdoorTempHeatingMax,
     InFsv2012OutdoorTempHeatingMin,
     InFsv2021WaterOutTempWL1HeatingMax,
@@ -72,6 +74,8 @@ class SamsungEHSNumberKey(StrEnum):
     """Samsung EHS Number Keys."""
 
     FREQUENCY_RATIO_CONTROL_PERCENT = "frequency_ratio_control_percent"
+    FSV1061_LWT_HYSTERESIS_HEATING = "fsv1061_lwt_hysteresis_heating"
+    FSV1063_ROOMSTAT_HYSTERESIS_HEATING = "fsv1063_roomstat_hysteresis_heating"
     DHW_DISINFECTION_START_HOUR = "dhw_disinfection_start_hour"
     DHW_DISINFECTION_TARGET_TEMPERATURE = "dhw_disinfection_target_temperature"
     DHW_DISINFECTION_DURATION_MINUTES = "dhw_disinfection_duration_minutes"
@@ -246,6 +250,29 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         native_min_value=5.0,
         native_max_value=95.0,
         native_unit_of_measurement=UnitOfTime.MINUTES,
+    ),
+    # FSV #1061: heating restarts when the leaving water falls this far below its target
+    # (the controller only reports it on request, hence requires_read).
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV1061_LWT_HYSTERESIS_HEATING,
+        message=InFsv1061Message,
+        translation_key=SamsungEHSNumberKey.FSV1061_LWT_HYSTERESIS_HEATING,
+        requires_read=True,
+        native_step=0.5,
+        native_min_value=0.5,
+        native_max_value=4.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    # FSV #1063: room thermostat hysteresis for heating (restart at target - value).
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV1063_ROOMSTAT_HYSTERESIS_HEATING,
+        message=InFsv1063Message,
+        translation_key=SamsungEHSNumberKey.FSV1063_ROOMSTAT_HYSTERESIS_HEATING,
+        requires_read=True,
+        native_step=0.5,
+        native_min_value=0.0,
+        native_max_value=7.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
     ),
     SamsungEHSNumberEntityDescription(
         key=SamsungEHSNumberKey.FSV2011_OUTDOOR_TEMP_HEATING_MAX,
