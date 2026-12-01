@@ -209,6 +209,9 @@
             },
             "indoor_thermo_on": {
                 "default": "mdi:thermostat"
+            },
+            "dhw_heating": {
+                "default": "mdi:water-boiler"
             }
         },
         "climate": {

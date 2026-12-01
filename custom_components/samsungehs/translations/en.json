@@ -311,6 +311,9 @@
             "indoor_thermo_on": {
                 "name": "Thermo On"
             },
+            "dhw_heating": {
+                "name": "Hot water heating"
+            },
             "defrost": {
                 "name": "Defrost"
             }

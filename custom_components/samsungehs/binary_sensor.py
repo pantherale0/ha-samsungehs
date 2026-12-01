@@ -16,6 +16,7 @@ from homeassistant.const import EntityCategory
 from pysamsungnasa.helpers import Address
 from pysamsungnasa.protocol.enum import (
     AddressClass,
+    In3WayValve,
     InOperationMode,
     InThermostatStatus,
     Outdoor4WayLoad,
@@ -54,6 +55,7 @@ class SamsungEhsBinarySensorKey(StrEnum):
     INDOOR_Z1_HEATING_ON = "indoor_z1_heating_on"
     INDOOR_Z2_HEATING_ON = "indoor_z2_heating_on"
     INDOOR_THERMO_ON = "indoor_thermo_on"
+    DHW_HEATING = "dhw_heating"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -216,6 +218,15 @@ async def async_setup_entry(
                 ),
                 config_subentry_id=subentry.subentry_id,
             )
+            async_add_entities(
+                [
+                    SamsungEhsDhwHeatingBinarySensor(
+                        coordinator=entry.runtime_data.coordinator,
+                        subentry=subentry,
+                    )
+                ],
+                config_subentry_id=subentry.subentry_id,
+            )
 
 
 class SamsungEhsBinarySensor(SamsungEhsEntity, BinarySensorEntity):
@@ -251,3 +262,57 @@ class SamsungEhsBinarySensor(SamsungEhsEntity, BinarySensorEntity):
         if isinstance(expected, frozenset):
             return value in expected
         return expected == value
+
+
+# Every message hot water heating depends on. The outdoor compressor report is
+# copied onto the indoor device by the entity base class.
+DHW_HEATING_MESSAGES: tuple[type[BaseMessage], ...] = (
+    indoor.InDhwWaterHeaterPower,
+    indoor.In3WayValveMessage,
+    outdoor.OutdoorCompressor1LoadMessage,
+)
+
+
+class SamsungEhsDhwHeatingBinarySensor(SamsungEhsEntity, BinarySensorEntity):
+    """On while the heat pump is heating the DHW tank."""
+
+    # DHW power on, 3-way valve on the tank and the outdoor compressor running.
+    # The indoor unit's own "DHW operating" flag follows the valve, so it is
+    # already on while the compressor is still starting, and the water heater
+    # entity only shows the DHW mode, not whether heat is being made.
+    _attr_device_class = BinarySensorDeviceClass.RUNNING
+    _attr_translation_key = SamsungEhsBinarySensorKey.DHW_HEATING
+
+    def __init__(
+        self,
+        coordinator: SamsungEhsDataUpdateCoordinator,
+        subentry: ConfigSubentry,
+    ) -> None:
+        """Initialize the sensor class."""
+        super().__init__(
+            coordinator,
+            subentry=subentry,
+            message=None,
+            key=SamsungEhsBinarySensorKey.DHW_HEATING,
+            extra_messages=DHW_HEATING_MESSAGES,
+        )
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return True while the heat pump heats the DHW tank."""
+        if not self.available:
+            return None
+        power = self.get_attribute(indoor.InDhwWaterHeaterPower)
+        valve = self.get_attribute(indoor.In3WayValveMessage)
+        if power is False or (valve is not None and valve != In3WayValve.TANK):
+            return False
+        compressor = self.get_attribute(outdoor.OutdoorCompressor1LoadMessage)
+        if power is None or valve is None or compressor is None:
+            return None
+        return compressor == OutdoorCompressorLoad.ON
+
+    async def async_added_to_hass(self) -> None:
+        """Call when the entity is added to HASS."""
+        for message in DHW_HEATING_MESSAGES:
+            self._add_first_run_message(message)
+        await super().async_added_to_hass()
