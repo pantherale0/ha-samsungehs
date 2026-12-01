@@ -130,7 +130,7 @@ Use a fresh virtual environment for the switch. Replace the current plugin
 dependency with a published `pytest-home-assistant` release that matches the
 chosen HA version. Do not install both plugins together.
 
-Replace helper import prefixes `pytest_homeassistant_custom_component` with
+Replace helper import prefixes `pytest_homeassistant` with
 `pytest_homeassistant`. Remove the `custom_integrations` wrapper fixture because
 the new `hass` fixture enables custom integrations by default. Keep the explicit
 snapshot extension and verify its snapshots. The pytest configuration already
