@@ -152,13 +152,22 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
         """Return the current operation."""
         if not self.available:
             return None
-        if self.get_attribute(InOperationPowerMessage) == InOperationPower.OFF:
+        # Unknown until power and mode have been read: a missing value is not "off".
+        power = self.get_attribute(InOperationPowerMessage)
+        if power is None:
+            return None
+        if power == InOperationPower.OFF:
             return HVACMode.OFF
-        return EHS_OP_TO_HASS.get(self.get_attribute(InOperationModeMessage))
+        mode = self.get_attribute(InOperationModeMessage)
+        if mode is None:
+            return None
+        return EHS_OP_TO_HASS.get(mode)
 
     @property
     def hvac_action(self) -> HVACAction | None:
         """Return the current operation."""
+        if self.hvac_mode is None:
+            return None
         if (
             self.hvac_mode == HVACMode.COOL
             and self.get_attribute(InOperationPowerMessage) != InOperationPower.OFF
@@ -183,9 +192,7 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
             OutdoorOperationStatus.OP_NONSTOP_DEICE,
         ]:
             return HVACAction.DEFROSTING
-        if self.get_attribute(InOperationPowerMessage) == InOperationPower.OFF:
-            return HVACAction.OFF
-        return HVACAction.IDLE
+        return HVACAction.OFF if self.hvac_mode == HVACMode.OFF else HVACAction.IDLE
 
     @property
     def min_temp(self) -> float | None:

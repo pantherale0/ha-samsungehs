@@ -26,7 +26,7 @@ async def test_setup(
         "number",
         "select",
     }
-    assert hass.states.get(entity_id(hass, "climate", "heating")).state == "off"
+    assert hass.states.get(entity_id(hass, "climate", "heating")).state == "unknown"
 
 
 async def test_unload(

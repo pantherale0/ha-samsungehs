@@ -11,7 +11,7 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
     InDhwWaterHeaterPower,
 )
 
-from . import entity_id
+from . import Report, entity_id
 
 pytestmark = [
     pytest.mark.usefixtures("indoor_reports"),
@@ -78,4 +78,33 @@ async def test_power(
     await hass.services.async_call("water_heater", action, data, blocking=True)
     mock_nasa.return_value.devices["200000"].write_attribute.assert_awaited_once_with(
         InDhwWaterHeaterPower, value=value, mode=DataType.REQUEST
+    )
+
+
+@pytest.mark.parametrize(
+    ("power", "expected_state"),
+    [(None, "unknown"), ("00", "off"), ("01", "eco")],
+)
+@pytest.mark.parametrize("null_value", [False, True])
+async def test_state_unknown_until_power_read(
+    hass: HomeAssistant,
+    mock_nasa: MagicMock,
+    report: Report,
+    power: str | None,
+    expected_state: str,
+    *,
+    null_value: bool,
+) -> None:
+    """DHW power that has not been read yet is unknown, not "off"."""
+    device = mock_nasa.return_value.devices["200000"]
+    if power is not None:
+        report("200000", 0x4065, power)
+    elif null_value:
+        report("200000", 0x4065, None)
+    else:
+        device.attributes.pop(0x4065)
+    report("200000", 0x4237, "0176")
+    await hass.async_block_till_done()
+    assert (
+        hass.states.get(entity_id(hass, "water_heater", "dhw")).state == expected_state
     )

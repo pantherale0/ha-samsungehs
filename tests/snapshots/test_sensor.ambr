@@ -713,7 +713,6 @@
     'attributes': ReadOnlyDict({
       <ClimateEntityStateAttribute.CURRENT_TEMPERATURE: 'current_temperature'>: None,
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 Central Heating',
-      <ClimateEntityStateAttribute.HVAC_ACTION: 'hvac_action'>: <HVACAction.IDLE: 'idle'>,
       <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
         <HVACMode.AUTO: 'auto'>,
         <HVACMode.COOL: 'cool'>,
@@ -733,7 +732,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'off',
+    'state': 'unknown',
   })
 # ---
 # name: test_inventory[number][number.200000_dhw_disinfection_duration-entry]
@@ -5947,7 +5946,7 @@
         'performance',
         'electric',
       ]),
-      <WaterHeaterStateAttribute.OPERATION_MODE: 'operation_mode'>: 'off',
+      <WaterHeaterStateAttribute.OPERATION_MODE: 'operation_mode'>: None,
       <EntityStateAttribute.SUPPORTED_FEATURES: 'supported_features'>: <WaterHeaterEntityFeature: 11>,
       <WaterHeaterStateAttribute.TARGET_TEMP_HIGH: 'target_temp_high'>: None,
       <WaterHeaterStateAttribute.TARGET_TEMP_LOW: 'target_temp_low'>: None,
@@ -5959,6 +5958,6 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'off',
+    'state': 'unknown',
   })
 # ---

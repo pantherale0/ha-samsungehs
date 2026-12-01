@@ -130,8 +130,11 @@ class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
     @property
     def current_operation(self) -> str | None:
         """Return the current operation."""
-        # Check if DHW is off first
-        if not self.get_attribute(InDhwWaterHeaterPower):
+        # Unknown until DHW power has been read: a missing value is not "off".
+        power = self.get_attribute(InDhwWaterHeaterPower)
+        if power is None:
+            return None
+        if not power:
             return STATE_OFF
         op_mode = self.get_attribute(InDhwOpMode)
         if op_mode is None or not isinstance(op_mode, DhwOpMode):
