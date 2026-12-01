@@ -124,6 +124,7 @@ INDOOR_ENTITY_DESCRIPTIONS = (
         device_class=BinarySensorDeviceClass.RUNNING,
         message=indoor.InDhwOperating,
         messages_expected_value=True,
+        requires_read=True,
     ),
     SamsungEhsBinarySensorEntityDescription(
         key=SamsungEhsBinarySensorKey.INDOOR_HEATING_ON,
@@ -145,6 +146,7 @@ INDOOR_ENTITY_DESCRIPTIONS = (
         device_class=BinarySensorDeviceClass.RUNNING,
         message=indoor.InBoosterHeaterMessage,
         messages_expected_value=True,
+        requires_read=True,
     ),
     SamsungEhsBinarySensorEntityDescription(
         key=SamsungEhsBinarySensorKey.INDOOR_Z1_HEATING_ON,
