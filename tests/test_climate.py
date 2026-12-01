@@ -196,6 +196,44 @@ async def test_hvac_action(
     )
 
 
+@pytest.mark.parametrize(
+    ("mode", "valve", "expected"),
+    [
+        ("04", "00", "heating"),
+        ("04", "01", "idle"),
+        ("01", "00", "cooling"),
+        ("01", "01", "idle"),
+    ],
+)
+async def test_hvac_action_follows_3way_valve(
+    *,
+    hass: HomeAssistant,
+    mock_nasa: MagicMock,
+    report: Report,
+    mode: str,
+    valve: str,
+    expected: str,
+) -> None:
+    """While the 3-way valve feeds the DHW tank, the space zone is idle."""
+    report("200000", 0x4000, "01")
+    report("200000", 0x4001, mode)
+
+    message = OutdoorOperationStatusMessage.parse_payload(bytes.fromhex("02"))
+    for callback in list(mock_nasa.return_value.parser._packet_listeners[0x8001]):
+        callback(
+            messageNumber=0x8001,
+            packet=message,
+            dest="510000",
+            formattedMessageNumber="0x8001",
+        )
+    report("200000", 0x4067, valve)
+    await hass.async_block_till_done()
+    assert (
+        hass.states.get(entity_id(hass, "climate", "heating")).attributes["hvac_action"]
+        == expected
+    )
+
+
 @pytest.mark.parametrize("setting", ["01", "02", "03", "04"])
 async def test_remote_controller_does_not_override(
     hass: HomeAssistant, report: Report, setting: str

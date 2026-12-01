@@ -15,12 +15,14 @@ from pysamsungnasa.helpers import Address
 from pysamsungnasa.protocol.enum import (
     AddressClass,
     DataType,
+    In3WayValve,
     InOperationMode,
     InOperationPower,
     OutdoorOperationStatus,
 )
 from pysamsungnasa.protocol.factory.messages.indoor import (
     DhwReferenceTemperatureMessage,
+    In3WayValveMessage,
     IndoorFlowTemperature,
     InFsv2091UseThermostat1,
     InFsv2092UseThermostat2,
@@ -164,6 +166,11 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
         return EHS_OP_TO_HASS.get(mode)
 
     @property
+    def _valve_on_dhw_tank(self) -> bool:
+        """Return True while the 3-way valve sends the heat to the DHW tank."""
+        return self.get_attribute(In3WayValveMessage) == In3WayValve.TANK
+
+    @property
     def hvac_action(self) -> HVACAction | None:
         """Return the current operation."""
         if self.hvac_mode is None:
@@ -173,6 +180,7 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
             and self.get_attribute(InOperationPowerMessage) != InOperationPower.OFF
             and self.get_attribute(OutdoorOperationStatusMessage)
             == OutdoorOperationStatus.OP_NORMAL
+            and not self._valve_on_dhw_tank
         ):
             return HVACAction.COOLING
         if (
@@ -180,6 +188,7 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
             and self.get_attribute(InOperationPowerMessage) != InOperationPower.OFF
             and self.get_attribute(OutdoorOperationStatusMessage)
             == OutdoorOperationStatus.OP_NORMAL
+            and not self._valve_on_dhw_tank
         ):
             return HVACAction.HEATING
         if (
