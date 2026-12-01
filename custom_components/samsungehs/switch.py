@@ -53,6 +53,8 @@ class SamsungEHSSwitchEntityDescription(SwitchEntityDescription):
     on_value: Any = True
     off_value: Any = False
     requires_read: bool = False
+    # Polled on the settings interval; False keeps it on the live poll.
+    setting: bool = True
 
 
 SWITCHES: tuple[SamsungEHSSwitchEntityDescription, ...] = (
@@ -66,6 +68,8 @@ SWITCHES: tuple[SamsungEHSSwitchEntityDescription, ...] = (
         key=SamsungEHSSwitchKey.QUIET_MODE,
         translation_key=SamsungEHSSwitchKey.QUIET_MODE,
         message=InSilenceMessage,
+        # The wired controller can switch quiet mode on a timetable.
+        setting=False,
         on_value=InSilence.ON,
         off_value=InSilence.OFF,
         requires_read=True,
@@ -121,6 +125,7 @@ class SamsungEHSSwitch(SamsungEhsEntity, SwitchEntity):
             message=description.message,
             key=description.key,
             requires_read=description.requires_read,
+            setting=description.setting,
             subentry=subentry,
         )
         self.entity_description = description
@@ -145,6 +150,8 @@ class SamsungEHSSwitch(SamsungEhsEntity, SwitchEntity):
             value=self.entity_description.on_value,
             mode=DataType.REQUEST,
         )
+        # Settings are polled slowly: show the unit's new value now.
+        await self._async_read_back()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
@@ -153,3 +160,4 @@ class SamsungEHSSwitch(SamsungEhsEntity, SwitchEntity):
             value=self.entity_description.off_value,
             mode=DataType.REQUEST,
         )
+        await self._async_read_back()

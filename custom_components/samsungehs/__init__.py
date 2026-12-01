@@ -20,7 +20,12 @@ from pysamsungnasa.protocol.factory.messages.basic import (
     SerialNumber,
 )
 
-from .const import DOMAIN, LOGGER
+from .const import (
+    CONF_SETTINGS_POLL_INTERVAL,
+    DEFAULT_SETTINGS_POLL_INTERVAL,
+    DOMAIN,
+    LOGGER,
+)
 from .coordinator import SamsungEhsDataUpdateCoordinator
 from .data import SamsungEhsConfigEntry, SamsungEhsData
 from .devices import async_trigger_discovered_device
@@ -32,6 +37,7 @@ if TYPE_CHECKING:
     from pysamsungnasa.device import NasaDevice
 
 PLATFORMS: list[Platform] = [
+    Platform.BUTTON,
     Platform.CLIMATE,
     Platform.SENSOR,
     Platform.BINARY_SENSOR,
@@ -61,6 +67,11 @@ async def async_setup_entry(
         logger=LOGGER,
         name=DOMAIN,
         update_interval=timedelta(seconds=15),
+    )
+    coordinator.settings_poll_interval = timedelta(
+        minutes=entry.options.get(
+            CONF_SETTINGS_POLL_INTERVAL, DEFAULT_SETTINGS_POLL_INTERVAL
+        )
     )
 
     async def trigger_new_device(device: NasaDevice) -> None:

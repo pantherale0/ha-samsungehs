@@ -38,6 +38,7 @@ async def test_batches(
     runtime = integration.runtime_data
     runtime.first_run_messages = {"200000": list(range(count))}
     runtime.messages_to_read = {"100000": list(range(count))}
+    runtime.settings_to_read = {}
     runtime.coordinator._first_refresh = True
     read = mock_nasa.return_value.client.nasa_read
     read.reset_mock()
@@ -86,6 +87,7 @@ async def test_first_read_retry(
     runtime = integration.runtime_data
     runtime.first_run_messages = {"200000": [0x4237]}
     runtime.messages_to_read = {}
+    runtime.settings_to_read = {}
     runtime.coordinator._first_refresh = True
     read = mock_nasa.return_value.client.nasa_read
     read.reset_mock()

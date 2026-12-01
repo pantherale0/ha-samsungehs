@@ -40,6 +40,19 @@
             }
         }
     },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Samsung EHS options",
+                "data": {
+                    "settings_poll_interval": "Settings refresh interval"
+                },
+                "data_description": {
+                    "settings_poll_interval": "How often (minutes) to read settings such as FSVs, outing mode and quiet mode. They are not broadcast by the unit and rarely change; live values are still read every 15 seconds. Use the Refresh settings button to read them at once."
+                }
+            }
+        }
+    },
     "entity": {
         "sensor": {
             "error_code": {
@@ -503,6 +516,11 @@
                     "medium": "Medium",
                     "fast": "Fast"
                 }
+            }
+        },
+        "button": {
+            "refresh_settings": {
+                "name": "Refresh settings"
             }
         }
     },

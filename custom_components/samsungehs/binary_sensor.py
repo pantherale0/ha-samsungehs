@@ -63,6 +63,7 @@ class SamsungEhsBinarySensorEntityDescription(BinarySensorEntityDescription):
     requires_read: bool = False
     message: type[BaseMessage] | None = None
     messages_expected_value: Any | None = None
+    setting: bool = False  # Rarely changes: polled on the settings interval
 
 
 # Define entity description for outdoor unit
@@ -110,6 +111,7 @@ INDOOR_ENTITY_DESCRIPTIONS = (
         message=indoor.InRoomTempSensorMessage,
         messages_expected_value=True,
         requires_read=True,
+        setting=True,
     ),
     SamsungEhsBinarySensorEntityDescription(
         key=SamsungEhsBinarySensorKey.ZONE_2_EXTERNAL_ROOM_SENSOR_ENABLED,
@@ -117,6 +119,7 @@ INDOOR_ENTITY_DESCRIPTIONS = (
         message=indoor.InRoomTempSensorZone2Message,
         messages_expected_value=True,
         requires_read=True,
+        setting=True,
     ),
     SamsungEhsBinarySensorEntityDescription(
         key=SamsungEhsBinarySensorKey.INDOOR_DHW_ON,
@@ -227,6 +230,7 @@ class SamsungEhsBinarySensor(SamsungEhsEntity, BinarySensorEntity):
             message=entity_description.message,
             key=entity_description.key,
             requires_read=entity_description.requires_read,
+            setting=entity_description.setting,
         )
         self.entity_description: SamsungEhsBinarySensorEntityDescription = (
             entity_description

@@ -18,6 +18,7 @@ async def test_setup(
     assert integration.state is ConfigEntryState.LOADED
     mock_nasa.return_value.start.assert_awaited_once()
     assert {state.domain for state in hass.states.async_all()} == {
+        "button",
         "climate",
         "sensor",
         "binary_sensor",

@@ -41,10 +41,10 @@ async def test_transitions(
 
 
 async def test_poll_dependencies(integration: MockConfigEntry) -> None:
-    """Both zone flags and readings are included in recurring transport reads."""
-    assert {0x4076, 0x423A, 0x4118, 0x42DA} <= set(
-        integration.runtime_data.messages_to_read["200000"]
-    )
+    """Zone readings are polled live; whether a sensor is fitted is a setting."""
+    runtime = integration.runtime_data
+    assert {0x423A, 0x42DA} <= set(runtime.messages_to_read["200000"])
+    assert {0x4076, 0x4118} <= set(runtime.settings_to_read["200000"])
 
 
 @pytest.mark.usefixtures("integration")

@@ -31,7 +31,7 @@ from pysamsungnasa.protocol.enum import (
 )
 from pysamsungnasa.protocol.factory.messages import basic, indoor, outdoor
 
-from .entity import SamsungEhsEntity
+from .entity import SamsungEhsEntity, register_poll
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -111,6 +111,7 @@ class SamsungEhsSensorEntityDescription(SensorEntityDescription):
     message: type[BaseMessage] | None = None
     value_fn: Callable[[NasaDevice], Any] | None = None
     enabled_message: type[BaseMessage] | None = None
+    setting: bool = False  # Rarely changes: polled on the settings interval
 
 
 def _three_way_valve(device: NasaDevice) -> str | None:
@@ -486,6 +487,7 @@ INDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         message=indoor.InFsv5021,
         requires_read=True,
+        setting=True,
     ),
     SamsungEhsSensorEntityDescription(
         key=SamsungEhsSensorKey.DHW_MIN_OPERATING_TIME,
@@ -569,17 +571,17 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
             message=entity_description.message,
             key=entity_description.key,
             requires_read=entity_description.requires_read,
+            setting=entity_description.setting,
         )
         self.entity_description = entity_description
         if entity_description.enabled_message is not None:
-            messages = (
-                coordinator.config_entry.runtime_data.messages_to_read.setdefault(
-                    self._device_address, []
-                )
+            # Whether the room sensor is fitted is a setting.
+            register_poll(
+                coordinator.config_entry.runtime_data,
+                self._device_address,
+                entity_description.enabled_message.MESSAGE_ID,
+                setting=True,
             )
-            message_id = entity_description.enabled_message.MESSAGE_ID
-            if message_id not in messages:
-                messages.append(message_id)
 
     @property
     def native_value(self) -> str | int | float | None:

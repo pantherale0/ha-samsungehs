@@ -358,6 +358,11 @@
             "inverter_pump_control_factor": {
                 "default": "mdi:water-pump"
             }
+        },
+        "button": {
+            "refresh_settings": {
+                "default": "mdi:refresh"
+            }
         }
     },
     "services": {

@@ -23,13 +23,34 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigSubentry
     from pysamsungnasa.device import NasaDevice
 
+    from .data import SamsungEhsData
+
+
+def register_poll(
+    data: SamsungEhsData, address: str, message_id: int, *, setting: bool = False
+) -> None:
+    """Poll a message that the device does not broadcast, once per address."""
+    # Settings go to the slow list; a message that any entity needs live is
+    # polled live only.
+    live = data.messages_to_read.setdefault(address, [])
+    settings = data.settings_to_read.setdefault(address, [])
+    if message_id in live:
+        return
+    if setting:
+        if message_id not in settings:
+            settings.append(message_id)
+        return
+    if message_id in settings:
+        settings.remove(message_id)
+    live.append(message_id)
+
 
 class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
     """Samsung EHS class."""
 
     _attr_has_entity_name = True
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         coordinator: SamsungEhsDataUpdateCoordinator,
         message: type[BaseMessage] | None,
@@ -37,6 +58,7 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
         subentry: ConfigSubentry,
         *,
         requires_read: bool = False,
+        setting: bool = False,
     ) -> None:
         """Initialize."""
         super().__init__(coordinator)
@@ -52,9 +74,12 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
             and self._message is not None
             and self._message.MESSAGE_ID is not None
         ):
-            coordinator.config_entry.runtime_data.messages_to_read.setdefault(
-                self._device_address, []
-            ).append(self._message.MESSAGE_ID)
+            register_poll(
+                coordinator.config_entry.runtime_data,
+                self._device_address,
+                self._message.MESSAGE_ID,
+                setting=setting,
+            )
 
     @property
     def available(self) -> bool:
@@ -124,6 +149,14 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
         if attribute is None:
             return None
         return attribute.VALUE
+
+    async def _async_read_back(self) -> None:
+        """Read this entity's message again, e.g. right after writing it."""
+        if self._message is None or self._message.MESSAGE_ID is None:
+            return
+        await self.coordinator.config_entry.runtime_data.client.client.nasa_read(
+            [self._message.MESSAGE_ID], self._device_address
+        )
 
     def _add_first_run_message(self, message: type[BaseMessage]) -> None:
         """Add a message to be read on first run."""

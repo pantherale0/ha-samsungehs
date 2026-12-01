@@ -8,7 +8,13 @@ from homeassistant.const import CONF_DEVICE
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
-from .const import DOMAIN
+from .const import (
+    CONF_SETTINGS_POLL_INTERVAL,
+    DEFAULT_SETTINGS_POLL_INTERVAL,
+    DOMAIN,
+    MAX_SETTINGS_POLL_INTERVAL,
+    MIN_SETTINGS_POLL_INTERVAL,
+)
 
 MAIN_STEP_USER = vol.Schema(
     {
@@ -16,6 +22,22 @@ MAIN_STEP_USER = vol.Schema(
             CONF_DEVICE,
         ): selector.SerialPortSelector()
     },
+)
+
+OPTIONS_SCHEMA = vol.Schema(
+    {
+        vol.Required(
+            CONF_SETTINGS_POLL_INTERVAL, default=DEFAULT_SETTINGS_POLL_INTERVAL
+        ): selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=MIN_SETTINGS_POLL_INTERVAL,
+                max=MAX_SETTINGS_POLL_INTERVAL,
+                step=1,
+                unit_of_measurement="min",
+                mode=selector.NumberSelectorMode.BOX,
+            )
+        ),
+    }
 )
 
 SUB_STEP_USER = vol.Schema(
@@ -39,6 +61,14 @@ class SamsungEhsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Config flow for Samsung EHS."""
 
     VERSION = 2
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,  # noqa: ARG004
+    ) -> config_entries.OptionsFlow:
+        """Return the options flow."""
+        return SamsungEhsOptionsFlow()
 
     @classmethod
     @callback
@@ -117,4 +147,27 @@ class SamsungEhsDeviceSubentry(config_entries.ConfigSubentryFlow):
                 user_input or {},
             ),
             errors=_errors,
+        )
+
+
+class SamsungEhsOptionsFlow(config_entries.OptionsFlow):
+    """Options for Samsung EHS."""
+
+    async def async_step_init(
+        self, user_input: dict | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Set how often settings are read."""
+        if user_input is not None:
+            return self.async_create_entry(
+                data={
+                    CONF_SETTINGS_POLL_INTERVAL: int(
+                        user_input[CONF_SETTINGS_POLL_INTERVAL]
+                    )
+                }
+            )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                OPTIONS_SCHEMA, self.config_entry.options
+            ),
         )
