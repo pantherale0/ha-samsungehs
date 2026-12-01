@@ -74,3 +74,34 @@ async def test_enabled_without_reading(
         ).state
         == "on"
     )
+
+
+@pytest.mark.usefixtures("integration")
+@pytest.mark.parametrize(
+    ("zone", "flag", "temperature"), [(1, 0x4076, 0x423A), (2, 0x4118, 0x42DA)]
+)
+async def test_remote_room_sensor_not_connected(
+    hass: HomeAssistant, report: Report, zone: int, flag: int, temperature: int
+) -> None:
+    """0xFFFF from a remote room sensor means "not connected", not -0.1 °C."""
+    sensor = entity_id(hass, "sensor", f"zone_{zone}_external_room_temperature")
+    report("200000", flag, "01")
+    report("200000", temperature, "ffff")
+    await hass.async_block_till_done()
+    assert hass.states.get(sensor).state == "unavailable"
+    report("200000", temperature, "00d2")
+    await hass.async_block_till_done()
+    assert hass.states.get(sensor).state == "21.0"
+
+
+@pytest.mark.usefixtures("integration")
+async def test_other_temperature_keeps_minus_tenth(
+    hass: HomeAssistant, report: Report
+) -> None:
+    """Other temperatures still read 0xFFFF as a real -0.1 °C."""
+    report("200000", 0x4237, "ffff")
+    await hass.async_block_till_done()
+    assert (
+        hass.states.get(entity_id(hass, "sensor", "dhw_tank_temperature")).state
+        == "-0.1"
+    )
