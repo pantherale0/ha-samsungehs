@@ -16,6 +16,7 @@ from homeassistant.const import PERCENTAGE, UnitOfPower, UnitOfTemperature, Unit
 from pysamsungnasa.helpers import Address
 from pysamsungnasa.protocol.enum import (
     AddressClass,
+    DataType,
 )
 from pysamsungnasa.protocol.factory.messages.indoor import (
     InFsv2011OutdoorTempHeatingMax,
@@ -134,6 +135,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         write_fn=lambda device, value: device.write_attribute(
             InOutdoorCompressorFrequencyRateControlMessage,
             value={"frequency_ratio_percent": int(value)},
+            mode=DataType.REQUEST,
         ),
         value_fn=lambda device: (
             get_dict_value(
@@ -162,6 +164,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         write_fn=lambda device, value: device.write_attribute(
             InFsv3043,
             value=int(value),
+            mode=DataType.REQUEST,
         ),
         translation_key=SamsungEHSNumberKey.DHW_DISINFECTION_START_HOUR,
         requires_read=True,
@@ -176,6 +179,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         write_fn=lambda device, value: device.write_attribute(
             InFsv3044,
             value=int(value),
+            mode=DataType.REQUEST,
         ),
         translation_key=SamsungEHSNumberKey.DHW_DISINFECTION_TARGET_TEMPERATURE,
         requires_read=True,
@@ -190,6 +194,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         write_fn=lambda device, value: device.write_attribute(
             InFsv3045,
             value=int(value),
+            mode=DataType.REQUEST,
         ),
         translation_key=SamsungEHSNumberKey.DHW_DISINFECTION_DURATION_MINUTES,
         requires_read=True,
@@ -204,6 +209,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         write_fn=lambda device, value: device.write_attribute(
             InFsv3046,
             value=int(value),
+            mode=DataType.REQUEST,
         ),
         translation_key=SamsungEHSNumberKey.DHW_DISINFECTION_MAX_HOURS,
         requires_read=True,
@@ -228,6 +234,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         write_fn=lambda device, value: device.write_attribute(
             InFsv3025,
             value=value,
+            mode=DataType.REQUEST,
         ),
         translation_key=SamsungEHSNumberKey.DHW_MAX_OPERATION_TIME,
         requires_read=True,
@@ -282,6 +289,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         write_fn=lambda device, value: device.write_attribute(
             InFsv2021WaterOutTempWL1HeatingMax,
             value=value,
+            mode=DataType.REQUEST,
         ),
         translation_key=SamsungEHSNumberKey.FSV2021_WATER_OUT_TEMP_WL1_HEATING_MAX,
         requires_read=True,
@@ -296,6 +304,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         write_fn=lambda device, value: device.write_attribute(
             InFsv2022WaterOutTempWL1HeatingMin,
             value=int(value),
+            mode=DataType.REQUEST,
         ),
         translation_key=SamsungEHSNumberKey.FSV2022_WATER_OUT_TEMP_WL1_HEATING_MIN,
         requires_read=True,
@@ -320,6 +329,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         write_fn=lambda device, value: device.write_attribute(
             InFsv4052,
             value=int(value),
+            mode=DataType.REQUEST,
         ),
         translation_key=SamsungEHSNumberKey.INVERTER_PUMP_TARGET_DELTA_T,
         requires_read=True,
@@ -552,4 +562,6 @@ class SamsungEHSNumber(SamsungEhsEntity, NumberEntity):
         if self.entity_description.write_fn is not None:
             await self.entity_description.write_fn(self._device, value)
         else:
-            await self._device.write_attribute(self._message, value=value)
+            await self._device.write_attribute(
+                self._message, value=value, mode=DataType.REQUEST
+            )

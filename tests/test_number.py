@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from pysamsungnasa.protocol.enum import DataType
 from pysamsungnasa.protocol.factory.messages.indoor import InFsv5051
 
 from . import Report, entity_id
@@ -41,7 +42,7 @@ async def test_fsv(
     )
     call = mock_nasa.return_value.devices["200000"].write_attribute.await_args
     assert message_id == call.args[0].MESSAGE_ID
-    assert call.kwargs == {"value": expected}
+    assert call.kwargs == {"value": expected, "mode": DataType.REQUEST}
 
 
 async def test_invalid_value(hass: HomeAssistant, mock_nasa: MagicMock) -> None:
@@ -76,7 +77,10 @@ async def test_custom_write(
     )
     call = mock_nasa.return_value.devices["200000"].write_attribute.await_args
     assert call.args[0].MESSAGE_ID == 0x42F1
-    assert call.kwargs == {"value": {"frequency_ratio_percent": 50}}
+    assert call.kwargs == {
+        "value": {"frequency_ratio_percent": 50},
+        "mode": DataType.REQUEST,
+    }
 
 
 async def test_frequency_reading(hass: HomeAssistant, report: Report) -> None:

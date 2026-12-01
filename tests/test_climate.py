@@ -117,18 +117,22 @@ async def test_missing_inputs(
 async def test_hvac_mode(
     hass: HomeAssistant, mock_nasa: MagicMock, mode: str, expected: InOperationMode
 ) -> None:
-    """Selecting an HVAC mode writes the mode followed by power on."""
+    """Selecting an HVAC mode sends mode and power on in one NASA request."""
     await hass.services.async_call(
         "climate",
         "set_hvac_mode",
         {"entity_id": entity_id(hass, "climate", "heating"), "hvac_mode": mode},
         blocking=True,
     )
-    calls = mock_nasa.return_value.devices["200000"].write_attribute.await_args_list
-    assert [(c.args[0].MESSAGE_ID, c.args[1]) for c in calls] == [
+    device = mock_nasa.return_value.devices["200000"]
+    device.write_attribute.assert_not_awaited()
+    device.write_attributes.assert_awaited_once()
+    call = device.write_attributes.await_args
+    assert [(msg.MESSAGE_ID, value) for msg, value in call.args[0].items()] == [
         (0x4001, expected),
         (0x4000, InOperationPower.ON_STATE_1),
     ]
+    assert call.kwargs == {"mode": DataType.REQUEST}
 
 
 @pytest.mark.parametrize(
@@ -142,13 +146,13 @@ async def test_hvac_mode(
 async def test_power(
     hass: HomeAssistant, mock_nasa: MagicMock, action: str, value: InOperationPower
 ) -> None:
-    """Power actions use the NASA operation-power message."""
+    """Power actions send the NASA operation-power message as a request."""
     data = {"entity_id": entity_id(hass, "climate", "heating")}
     if action == "set_hvac_mode":
         data["hvac_mode"] = "off"
     await hass.services.async_call("climate", action, data, blocking=True)
     mock_nasa.return_value.devices["200000"].write_attribute.assert_awaited_once_with(
-        indoor.InOperationPowerMessage, value
+        indoor.InOperationPowerMessage, value, mode=DataType.REQUEST
     )
 
 

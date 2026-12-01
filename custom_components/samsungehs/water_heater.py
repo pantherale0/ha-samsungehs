@@ -160,11 +160,15 @@ class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the water heater on."""
-        await self._device.write_attribute(InDhwWaterHeaterPower, value=True)
+        await self._device.write_attribute(
+            InDhwWaterHeaterPower, value=True, mode=DataType.REQUEST
+        )
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the water heater off."""
-        await self._device.write_attribute(InDhwWaterHeaterPower, value=False)
+        await self._device.write_attribute(
+            InDhwWaterHeaterPower, value=False, mode=DataType.REQUEST
+        )
 
     async def async_added_to_hass(self) -> None:
         """Call when the entity is added to HASS."""

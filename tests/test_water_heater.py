@@ -77,5 +77,5 @@ async def test_power(
         data["operation_mode"] = "off"
     await hass.services.async_call("water_heater", action, data, blocking=True)
     mock_nasa.return_value.devices["200000"].write_attribute.assert_awaited_once_with(
-        InDhwWaterHeaterPower, value=value
+        InDhwWaterHeaterPower, value=value, mode=DataType.REQUEST
     )

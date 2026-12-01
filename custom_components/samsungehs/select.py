@@ -11,6 +11,7 @@ from homeassistant.components.select import SelectEntity, SelectEntityDescriptio
 from pysamsungnasa.helpers import Address
 from pysamsungnasa.protocol.enum import (
     AddressClass,
+    DataType,
     DhwReferenceTemp,
     InFsv3042DayOfWeek,
     InUseThermostat,
@@ -196,5 +197,7 @@ class SamsungEHSSelect(SamsungEhsEntity, SelectEntity):
         """Change the selected option."""
         for member in self.entity_description.options:
             if member.name.replace("_", " ").lower() == option.lower():
-                await self._device.write_attribute(self._message, value=member)
+                await self._device.write_attribute(
+                    self._message, value=member, mode=DataType.REQUEST
+                )
                 return
