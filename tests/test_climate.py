@@ -206,3 +206,40 @@ async def test_remote_controller_does_not_override(
     state = hass.states.get(entity_id(hass, "climate", "heating"))
     assert state.attributes["current_temperature"] == 20.5
     assert state.attributes["temperature"] == 21.0
+
+
+@pytest.mark.parametrize(
+    ("power", "mode", "expected_state"),
+    [
+        (None, "04", "unknown"),
+        ("01", None, "unknown"),
+        ("00", None, "off"),
+        ("01", "04", "heat"),
+    ],
+)
+@pytest.mark.parametrize("null_value", [False, True])
+async def test_state_unknown_until_read(
+    *,
+    hass: HomeAssistant,
+    mock_nasa: MagicMock,
+    report: Report,
+    power: str | None,
+    mode: str | None,
+    expected_state: str,
+    null_value: bool,
+) -> None:
+    """A power or mode that has not been read yet is unknown, not "off"."""
+    device = mock_nasa.return_value.devices["200000"]
+    for message_id, payload in [(0x4000, power), (0x4001, mode)]:
+        if payload is not None:
+            report("200000", message_id, payload)
+        elif null_value:
+            report("200000", message_id, None)
+        else:
+            device.attributes.pop(message_id)
+    report("200000", 0x4201, "00d2")
+    await hass.async_block_till_done()
+    state = hass.states.get(entity_id(hass, "climate", "heating"))
+    assert state.state == expected_state
+    if expected_state == "unknown":
+        assert state.attributes.get("hvac_action") is None
