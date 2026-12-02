@@ -50,6 +50,7 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigSubentry
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+    from pysamsungnasa.protocol.factory.types import BaseMessage
 
     from custom_components.samsungehs.coordinator import SamsungEhsDataUpdateCoordinator
 
@@ -71,6 +72,25 @@ OUTDOOR_STATUS_ACTION = {
     OutdoorOperationStatus.OP_DEICE: HVACAction.DEFROSTING,
     OutdoorOperationStatus.OP_NONSTOP_DEICE: HVACAction.DEFROSTING,
 }
+
+
+# Every message the climate's state depends on. Each is also read once at start-up.
+CLIMATE_MESSAGES: tuple[type[BaseMessage], ...] = (
+    OutdoorOperationStatusMessage,
+    OutdoorDefrostStatus,
+    OutdoorCompressor1LoadMessage,
+    InOperationPowerMessage,
+    InOperationModeMessage,
+    In3WayValveMessage,
+    InRoomTemperature,
+    IndoorFlowTemperature,
+    InTargetTemperature,
+    InWaterOutletTargetTemperature,
+    InWaterLawOffsetTemperature,
+    InFsv2091UseThermostat1,
+    InFsv2092UseThermostat2,
+    DhwReferenceTemperatureMessage,
+)
 
 
 async def async_setup_entry(
@@ -118,6 +138,7 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
             subentry=subentry,
             message=None,
             key="heating",
+            extra_messages=CLIMATE_MESSAGES,
         )  # No message number for this mode.
 
     @property
@@ -255,40 +276,8 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
             InOperationPowerMessage, InOperationPower.ON_STATE_1, mode=DataType.REQUEST
         )
 
-    def _handle_packet(self, *_args: Any, **__kwargs: Any) -> None:
-        """Handle incoming packets."""
-        self.async_schedule_update_ha_state()
-
     async def async_added_to_hass(self) -> None:
         """Call when the entity is added to HASS."""
-        # We need to add a subscription for the outdoor operation status to determine hvac_action  # noqa: E501
-        self._subscribe_packet(
-            OutdoorOperationStatusMessage.MESSAGE_ID, self._device.handle_packet
-        )
-        self._subscribe_packet(
-            OutdoorDefrostStatus.MESSAGE_ID, self._device.handle_packet
-        )
-        self._subscribe_packet(
-            OutdoorOperationStatusMessage.MESSAGE_ID,
-            self._handle_packet,
-        )
-        self._subscribe_packet(
-            OutdoorCompressor1LoadMessage.MESSAGE_ID, self._device.handle_packet
-        )
-        self._subscribe_packet(
-            OutdoorCompressor1LoadMessage.MESSAGE_ID, self._handle_packet
-        )
-        # Read initial values
-        self._add_first_run_message(OutdoorOperationStatusMessage)
-        self._add_first_run_message(OutdoorDefrostStatus)
-        self._add_first_run_message(InOperationPowerMessage)
-        self._add_first_run_message(InOperationModeMessage)
-        self._add_first_run_message(InRoomTemperature)
-        self._add_first_run_message(IndoorFlowTemperature)
-        self._add_first_run_message(InTargetTemperature)
-        self._add_first_run_message(InWaterOutletTargetTemperature)
-        self._add_first_run_message(InWaterLawOffsetTemperature)
-        self._add_first_run_message(InFsv2091UseThermostat1)
-        self._add_first_run_message(InFsv2092UseThermostat2)
-        self._add_first_run_message(DhwReferenceTemperatureMessage)
+        for message in CLIMATE_MESSAGES:
+            self._add_first_run_message(message)
         return await super().async_added_to_hass()

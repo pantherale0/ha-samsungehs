@@ -84,6 +84,15 @@ async def async_setup_entry(
         )
 
 
+# Every message the water heater's state depends on, also read once at start-up.
+WATER_HEATER_MESSAGES = (
+    DhwTargetTemperature,
+    DhwCurrentTemperature,
+    InDhwOpMode,
+    InDhwWaterHeaterPower,
+)
+
+
 class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
     """Samsung EHS Water Heater class."""
 
@@ -103,6 +112,7 @@ class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
             message=None,
             key=entity_description.key,
             subentry=subentry,
+            extra_messages=WATER_HEATER_MESSAGES,
         )
         self.entity_description = entity_description
 
@@ -177,7 +187,5 @@ class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
         """Call when the entity is added to HASS."""
         # Read some attributes by hand on startup to ensure we have the correct state.
         await super().async_added_to_hass()  # Ensure essentials is registered first
-        self._add_first_run_message(DhwTargetTemperature)
-        self._add_first_run_message(DhwCurrentTemperature)
-        self._add_first_run_message(InDhwOpMode)
-        self._add_first_run_message(InDhwWaterHeaterPower)
+        for message in WATER_HEATER_MESSAGES:
+            self._add_first_run_message(message)

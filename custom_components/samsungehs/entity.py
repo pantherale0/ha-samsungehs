@@ -5,12 +5,23 @@ from __future__ import annotations
 from functools import partial
 from typing import TYPE_CHECKING
 
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from pysamsungnasa.protocol.enum import AddressClass
 from pysamsungnasa.protocol.factory.messages.basic import (
     DbCodeMiComMainMessage,
     ProductModelName,
     SerialNumber,
+)
+from pysamsungnasa.protocol.factory.messages.indoor import (
+    InGeneratedPowerLastMinute,
+    TotalEnergyGenerated,
+)
+from pysamsungnasa.protocol.factory.messages.outdoor import (
+    OutdoorCompressor1LoadMessage,
+    OutdoorDefrostStatus,
+    OutdoorOperationStatusMessage,
 )
 from pysamsungnasa.protocol.factory.types import BaseMessage
 
@@ -18,18 +29,35 @@ from .const import DOMAIN
 from .coordinator import SamsungEhsDataUpdateCoordinator
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Iterable
 
     from homeassistant.config_entries import ConfigSubentry
     from pysamsungnasa.device import NasaDevice
+
+# Messages another kind of device reports that entities of this device use.
+# They are copied onto the device as they arrive, so entities read them like
+# their own: the outdoor unit's status for indoor zones, the indoor unit's
+# generated energy for the outdoor unit's energy and COP sensors.
+MIRRORED_MESSAGES: dict[AddressClass, frozenset[type[BaseMessage]]] = {
+    AddressClass.INDOOR: frozenset(
+        {
+            OutdoorCompressor1LoadMessage,
+            OutdoorDefrostStatus,
+            OutdoorOperationStatusMessage,
+        }
+    ),
+    AddressClass.OUTDOOR: frozenset({InGeneratedPowerLastMinute, TotalEnergyGenerated}),
+}
 
 
 class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
     """Samsung EHS class."""
 
     _attr_has_entity_name = True
+    # Set on entities whose state depends on every message the device reports.
+    _follows_all_messages = False
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         coordinator: SamsungEhsDataUpdateCoordinator,
         message: type[BaseMessage] | None,
@@ -37,6 +65,7 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
         subentry: ConfigSubentry,
         *,
         requires_read: bool = False,
+        extra_messages: Iterable[type[BaseMessage]] = (),
     ) -> None:
         """Initialize."""
         super().__init__(coordinator)
@@ -46,6 +75,10 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
         self._device_address = address
         self._attr_unique_id = f"{self.entry_id}_{self._device_address}_{key}"
         self._message = message
+        # Every message whose report can change this entity's state.
+        self._state_messages: frozenset[type[BaseMessage]] = frozenset(
+            (*extra_messages, *((message,) if message is not None else ()))
+        )
         if (
             requires_read
             and self._device_address is not None
@@ -132,14 +165,29 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
                 self._device_address, []
             ).append(message.MESSAGE_ID)
 
-    def _subscribe_packet(self, message_id: int, callback: Callable[..., None]) -> None:
-        """Subscribe to a parser message for this entity's lifetime."""
-        parser = self.coordinator.config_entry.runtime_data.client.parser
-        listener = partial(callback)
-        parser.add_packet_listener(message_id, listener)
-        self.async_on_remove(
-            partial(parser.remove_packet_listener, message_id, listener)
+    def _mirror_message(self, device: NasaDevice, message: type[BaseMessage]) -> None:
+        """Copy message onto device when another device reports it, once per entry."""
+        data = self.coordinator.config_entry.runtime_data
+        key = (device.address, message.MESSAGE_ID)
+        if key in data.mirrored_messages:
+            return
+        data.mirrored_messages.add(key)
+
+        def forward(**packet: object) -> None:
+            if packet.get("source") != device.address:
+                device.handle_packet(**packet)
+
+        self.coordinator.config_entry.async_on_unload(
+            data.client.subscribe_message(message, forward)
         )
+
+    @callback
+    def _handle_device_report(self, *_args: object, **_kwargs: object) -> None:
+        """Write the new state after the device reports a message this entity uses."""
+        # Not async_schedule_update_ha_state: device callbacks pass the device as
+        # the first argument, which it would take as force_refresh and request a
+        # coordinator poll on every report.
+        self.async_write_ha_state()
 
     async def async_added_to_hass(self) -> None:
         """Call when the entity is added to HASS."""
@@ -151,7 +199,16 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
             self._add_first_run_message(self._message)
 
         device = self._device
-        device.add_device_callback(self.async_schedule_update_ha_state)
-        self.async_on_remove(
-            partial(device.remove_device_callback, self.async_schedule_update_ha_state)
-        )
+        if self._follows_all_messages:
+            device.add_device_callback(self._handle_device_report)
+            self.async_on_remove(
+                partial(device.remove_device_callback, self._handle_device_report)
+            )
+            return
+        mirrored = MIRRORED_MESSAGES.get(device.device_type, frozenset())
+        for message in self._state_messages:
+            if message in mirrored:
+                self._mirror_message(device, message)
+            self.async_on_remove(
+                device.subscribe_message(message, self._handle_device_report)
+            )

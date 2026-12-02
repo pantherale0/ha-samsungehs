@@ -158,15 +158,15 @@ async def test_unknown_valve(hass: HomeAssistant, report: Report, payload: str) 
     )
 
 
-@pytest.mark.usefixtures("integration")
 async def test_invalid_cached_valve(
-    hass: HomeAssistant, mock_nasa: MagicMock, report: Report
+    hass: HomeAssistant, integration: MockConfigEntry, mock_nasa: MagicMock
 ) -> None:
     """An unsupported cached valve enum cannot become a valid room/tank state."""
     mock_nasa.return_value.devices["200000"].attributes[0x4067] = In3WayValveMessage(
         value=2
     )
-    report("200000", 0x4203, "00cd")
+    # Entities only update for their own messages, so refresh as a poll would.
+    integration.runtime_data.coordinator.async_update_listeners()
     await hass.async_block_till_done()
     assert (
         hass.states.get(entity_id(hass, "sensor", "three_way_valve")).state == "unknown"
