@@ -196,6 +196,121 @@ async def test_hvac_action(
     )
 
 
+@pytest.mark.parametrize(
+    ("mode", "valve", "expected"),
+    [
+        ("04", "00", "heating"),
+        ("04", "01", "idle"),
+        ("01", "00", "cooling"),
+        ("01", "01", "idle"),
+    ],
+)
+async def test_hvac_action_follows_3way_valve(
+    *,
+    hass: HomeAssistant,
+    mock_nasa: MagicMock,
+    report: Report,
+    mode: str,
+    valve: str,
+    expected: str,
+) -> None:
+    """While the 3-way valve feeds the DHW tank, the space zone is idle."""
+    report("200000", 0x4000, "01")
+    report("200000", 0x4001, mode)
+
+    message = OutdoorOperationStatusMessage.parse_payload(bytes.fromhex("02"))
+    for callback in list(mock_nasa.return_value.parser._packet_listeners[0x8001]):
+        callback(
+            messageNumber=0x8001,
+            packet=message,
+            dest="510000",
+            formattedMessageNumber="0x8001",
+        )
+    report("200000", 0x4067, valve)
+    await hass.async_block_till_done()
+    assert (
+        hass.states.get(entity_id(hass, "climate", "heating")).attributes["hvac_action"]
+        == expected
+    )
+
+
+def _outdoor_report(mock_nasa: MagicMock, message_id: int, payload: str) -> None:
+    """Deliver an outdoor-unit packet to every parser listener for it."""
+    message = MESSAGE_PARSERS[message_id].parse_payload(bytes.fromhex(payload))
+    for callback in list(mock_nasa.return_value.parser._packet_listeners[message_id]):
+        callback(
+            messageNumber=message_id,
+            packet=message,
+            dest="510000",
+            formattedMessageNumber=hex(message_id),
+        )
+
+
+@pytest.mark.parametrize(
+    ("power", "mode", "valve", "status", "compressor", "expected"),
+    [
+        # The compressor decides between heating and idle in normal operation.
+        ("01", "04", "00", "02", "01", "heating"),
+        ("01", "04", "00", "02", "00", "idle"),
+        # Any other running state still heats while the compressor runs.
+        ("01", "04", "00", "03", "01", "heating"),
+        ("01", "04", "00", "00", "01", "heating"),
+        ("01", "01", "00", "04", "01", "cooling"),
+        # Water law (auto) mode heats as well.
+        ("01", "00", "00", "02", "01", "heating"),
+        # Start-up and defrost follow the outdoor unit while the zone is served.
+        ("01", "04", "00", "01", "01", "preheating"),
+        ("01", "04", "00", "05", "01", "defrosting"),
+        # A DHW cycle (valve on the tank) never shows on the zone.
+        ("01", "04", "01", "01", "01", "idle"),
+        ("01", "04", "01", "05", "01", "idle"),
+        ("01", "04", "01", "02", "01", "idle"),
+        # A zone that is switched off stays off.
+        ("00", "04", "00", "05", "01", "off"),
+        ("00", "04", "00", "02", "01", "off"),
+    ],
+)
+async def test_hvac_action_follows_compressor(
+    *,
+    hass: HomeAssistant,
+    mock_nasa: MagicMock,
+    report: Report,
+    power: str,
+    mode: str,
+    valve: str,
+    status: str,
+    compressor: str,
+    expected: str,
+) -> None:
+    """The zone heats only while it is served and the compressor runs."""
+    report("200000", 0x4000, power)
+    report("200000", 0x4001, mode)
+    report("200000", 0x4067, valve)
+    _outdoor_report(mock_nasa, 0x8001, status)
+    _outdoor_report(mock_nasa, 0x8010, compressor)
+    await hass.async_block_till_done()
+    assert (
+        hass.states.get(entity_id(hass, "climate", "heating")).attributes["hvac_action"]
+        == expected
+    )
+
+
+async def test_hvac_action_updates_on_compressor_report(
+    hass: HomeAssistant, mock_nasa: MagicMock, report: Report
+) -> None:
+    """A compressor report alone refreshes the climate's action."""
+    report("200000", 0x4000, "01")
+    report("200000", 0x4001, "04")
+    _outdoor_report(mock_nasa, 0x8001, "02")
+    _outdoor_report(mock_nasa, 0x8010, "01")
+    await hass.async_block_till_done()
+    climate = entity_id(hass, "climate", "heating")
+    assert hass.states.get(climate).attributes["hvac_action"] == "heating"
+    _outdoor_report(mock_nasa, 0x8010, "00")
+    await hass.async_block_till_done()
+    assert hass.states.get(climate).attributes["hvac_action"] == "idle"
+
+
 @pytest.mark.parametrize("setting", ["01", "02", "03", "04"])
 async def test_remote_controller_does_not_override(
     hass: HomeAssistant, report: Report, setting: str

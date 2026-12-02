@@ -15,12 +15,15 @@ from pysamsungnasa.helpers import Address
 from pysamsungnasa.protocol.enum import (
     AddressClass,
     DataType,
+    In3WayValve,
     InOperationMode,
     InOperationPower,
+    OutdoorCompressorLoad,
     OutdoorOperationStatus,
 )
 from pysamsungnasa.protocol.factory.messages.indoor import (
     DhwReferenceTemperatureMessage,
+    In3WayValveMessage,
     IndoorFlowTemperature,
     InFsv2091UseThermostat1,
     InFsv2092UseThermostat2,
@@ -32,6 +35,7 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
     InWaterOutletTargetTemperature,
 )
 from pysamsungnasa.protocol.factory.messages.outdoor import (
+    OutdoorCompressor1LoadMessage,
     OutdoorDefrostStatus,
     OutdoorOperationStatusMessage,
 )
@@ -60,6 +64,13 @@ EHS_OP_TO_HASS = {
 }
 
 HASS_TO_EHS_OP = {v: k for k, v in EHS_OP_TO_HASS.items()}
+
+# Outdoor unit states that set the action whatever the compressor reports.
+OUTDOOR_STATUS_ACTION = {
+    OutdoorOperationStatus.OP_SAFETY: HVACAction.PREHEATING,
+    OutdoorOperationStatus.OP_DEICE: HVACAction.DEFROSTING,
+    OutdoorOperationStatus.OP_NONSTOP_DEICE: HVACAction.DEFROSTING,
+}
 
 
 async def async_setup_entry(
@@ -164,35 +175,43 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
         return EHS_OP_TO_HASS.get(mode)
 
     @property
+    def _valve_on_dhw_tank(self) -> bool:
+        """Return True while the 3-way valve sends the heat to the DHW tank."""
+        return self.get_attribute(In3WayValveMessage) == In3WayValve.TANK
+
+    @property
+    def _compressor_running(self) -> bool:
+        """Return True while the outdoor unit's compressor runs."""
+        # Before the first compressor report, fall back to normal operation.
+        compressor = self.get_attribute(OutdoorCompressor1LoadMessage)
+        if compressor is None:
+            return (
+                self.get_attribute(OutdoorOperationStatusMessage)
+                == OutdoorOperationStatus.OP_NORMAL
+            )
+        return compressor == OutdoorCompressorLoad.ON
+
+    @property
     def hvac_action(self) -> HVACAction | None:
-        """Return the current operation."""
-        if self.hvac_mode is None:
-            return None
+        """Return what the zone is doing now."""
+        # The zone only heats or cools while it is switched on, the 3-way valve
+        # feeds it (not the DHW tank) and the compressor runs. Preheating and
+        # defrosting follow the outdoor unit, but only while the zone would
+        # otherwise be served, so DHW cycles do not show up on the zone.
+        mode = self.hvac_mode
+        if mode in (None, HVACMode.OFF):
+            return None if mode is None else HVACAction.OFF
         if (
-            self.hvac_mode == HVACMode.COOL
-            and self.get_attribute(InOperationPowerMessage) != InOperationPower.OFF
-            and self.get_attribute(OutdoorOperationStatusMessage)
-            == OutdoorOperationStatus.OP_NORMAL
+            mode not in (HVACMode.HEAT, HVACMode.COOL, HVACMode.AUTO)
+            or self._valve_on_dhw_tank
         ):
-            return HVACAction.COOLING
-        if (
-            self.hvac_mode == HVACMode.HEAT
-            and self.get_attribute(InOperationPowerMessage) != InOperationPower.OFF
-            and self.get_attribute(OutdoorOperationStatusMessage)
-            == OutdoorOperationStatus.OP_NORMAL
-        ):
-            return HVACAction.HEATING
-        if (
-            self.get_attribute(OutdoorOperationStatusMessage)
-            == OutdoorOperationStatus.OP_SAFETY
-        ):
-            return HVACAction.PREHEATING
-        if self.get_attribute(OutdoorOperationStatusMessage) in [
-            OutdoorOperationStatus.OP_DEICE,
-            OutdoorOperationStatus.OP_NONSTOP_DEICE,
-        ]:
-            return HVACAction.DEFROSTING
-        return HVACAction.OFF if self.hvac_mode == HVACMode.OFF else HVACAction.IDLE
+            return HVACAction.IDLE
+        status = self.get_attribute(OutdoorOperationStatusMessage)
+        if status in OUTDOOR_STATUS_ACTION:
+            return OUTDOOR_STATUS_ACTION[status]
+        if not self._compressor_running:
+            return HVACAction.IDLE
+        return HVACAction.COOLING if mode == HVACMode.COOL else HVACAction.HEATING
 
     @property
     def min_temp(self) -> float | None:
@@ -252,6 +271,12 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
         self._subscribe_packet(
             OutdoorOperationStatusMessage.MESSAGE_ID,
             self._handle_packet,
+        )
+        self._subscribe_packet(
+            OutdoorCompressor1LoadMessage.MESSAGE_ID, self._device.handle_packet
+        )
+        self._subscribe_packet(
+            OutdoorCompressor1LoadMessage.MESSAGE_ID, self._handle_packet
         )
         # Read initial values
         self._add_first_run_message(OutdoorOperationStatusMessage)
