@@ -21,6 +21,7 @@
     },
     "config_subentries": {
         "device": {
+            "entry_type": "service",
             "initiate_flow": {
                 "user": "Add NASA Device"
             },
@@ -435,7 +436,7 @@
                 "name": "Temperature Reference",
                 "state": {
                     "room": "Room Temperature",
-                    "water out": "Water Outlet Temperature"
+                    "water_out": "Water Outlet Temperature"
                 }
             },
             "water_law_type_heating": {
@@ -448,30 +449,30 @@
             "use_thermostat_zone_1": {
                 "name": "Use Thermostat Zone 1",
                 "state": {
-                    "not used": "Not Used",
-                    "thermostat only": "On/Off by Thermostat Only",
-                    "water pump 1": "Water Pump 1 (Off when compressor off)",
-                    "water pump 2": "Water Pump 2 (On while thermostat active)",
-                    "water pump 3": "Water Pump 3 (7min off/3min on cycle)"
+                    "not_used": "Not Used",
+                    "thermostat_only": "On/Off by Thermostat Only",
+                    "water_pump_1": "Water Pump 1 (Off when compressor off)",
+                    "water_pump_2": "Water Pump 2 (On while thermostat active)",
+                    "water_pump_3": "Water Pump 3 (7min off/3min on cycle)"
                 }
             },
             "use_thermostat_zone_2": {
                 "name": "Use Thermostat Zone 2",
                 "state": {
-                    "not used": "Not Used",
-                    "thermostat only": "On/Off by Thermostat Only",
-                    "water pump 1": "Water Pump 1 (Off when compressor off)",
-                    "water pump 2": "Water Pump 2 (On while thermostat active)",
-                    "water pump 3": "Water Pump 3 (7min off/3min on cycle)"
+                    "not_used": "Not Used",
+                    "thermostat_only": "On/Off by Thermostat Only",
+                    "water_pump_1": "Water Pump 1 (Off when compressor off)",
+                    "water_pump_2": "Water Pump 2 (On while thermostat active)",
+                    "water_pump_3": "Water Pump 3 (7min off/3min on cycle)"
                 }
             },
             "remote_controller_room_temp_control": {
                 "name": "Remote Controller Room Temp Control",
                 "state": {
-                    "room temp only": "Room Temp Only (On/Off)",
-                    "wl interlink pump1": "Room Temp ON/OFF or WL Interlink ON/OFF (Pump1)",
-                    "wl interlink pump2": "Room Temp ON/OFF or WL Interlink ON/OFF (Pump2)",
-                    "wl interlink pump3": "Room Temp ON/OFF or WL Interlink ON/OFF (Pump3)"
+                    "room_temp_only": "Room Temp Only (On/Off)",
+                    "wl_interlink_pump1": "Room Temp ON/OFF or WL Interlink ON/OFF (Pump1)",
+                    "wl_interlink_pump2": "Room Temp ON/OFF or WL Interlink ON/OFF (Pump2)",
+                    "wl_interlink_pump3": "Room Temp ON/OFF or WL Interlink ON/OFF (Pump3)"
                 }
             },
             "dhw_disinfection_day_of_week": {
@@ -491,8 +492,8 @@
                 "name": "PWM Pump Mode",
                 "state": {
                     "no": "Disabled",
-                    "yes 100 percent": "Enabled",
-                    "yes 70 percent": "Enabled (70%)"
+                    "yes_100_percent": "Enabled",
+                    "yes_70_percent": "Enabled (70%)"
                 }
             },
             "inverter_pump_control_factor": {
@@ -566,10 +567,10 @@
             "message": "Device ID is required"
         },
         "device_not_found": {
-            "message": "Device '{device_id}' not found"
+            "message": "Device {device_id} not found"
         },
         "invalid_device": {
-            "message": "Invalid device '{device_id}' for attribute {attribute}"
+            "message": "Invalid device {device_id} for attribute {attribute}"
         },
         "external_temperature_required": {
             "message": "Temperature in degrees Celsius is required when the external room sensor is enabled."
