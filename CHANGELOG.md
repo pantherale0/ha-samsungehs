@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.2](https://github.com/pantherale0/ha-samsungehs/compare/v1.3.1...v1.3.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* base the climate action on the compressor and the 3-way valve ([#56](https://github.com/pantherale0/ha-samsungehs/issues/56)) ([9cb4fc6](https://github.com/pantherale0/ha-samsungehs/commit/9cb4fc6ce844680c9f33766605c2b71e43ed0933))
+* ignore broadcast channels when discovering devices ([#52](https://github.com/pantherale0/ha-samsungehs/issues/52)) ([6409325](https://github.com/pantherale0/ha-samsungehs/commit/64093251ceabf0909ae8a5231991cacbdae69392))
+* missing icons and diagnostics ([#39](https://github.com/pantherale0/ha-samsungehs/issues/39)) ([15a78fd](https://github.com/pantherale0/ha-samsungehs/commit/15a78fd25b79fca79fc276e59a365b9cafe7e7e3))
+* poll DHW operating and booster heater ([#49](https://github.com/pantherale0/ha-samsungehs/issues/49)) ([3f62778](https://github.com/pantherale0/ha-samsungehs/commit/3f62778bc46ec71f14843d4057033e9513e8bda0))
+* report climate and water heater as unknown until power is read ([#55](https://github.com/pantherale0/ha-samsungehs/issues/55)) ([7e148d7](https://github.com/pantherale0/ha-samsungehs/commit/7e148d7ef79cd34ccbc79aee1b61d5ae1556fb4c))
+* send entity writes as NASA requests so indoor units ACK them ([#47](https://github.com/pantherale0/ha-samsungehs/issues/47)) ([b483976](https://github.com/pantherale0/ha-samsungehs/commit/b483976f09b745f13400f518b4193ce04b5907a2))
+
 ## [1.3.1](https://github.com/pantherale0/ha-samsungehs/compare/v1.3.0...v1.3.1) (2026-10-26)
 
 
