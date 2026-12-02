@@ -2676,8 +2676,8 @@
     'capabilities': dict({
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'no',
-        'yes 100 percent',
-        'yes 70 percent',
+        'yes_100_percent',
+        'yes_70_percent',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -2716,8 +2716,8 @@
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 PWM Pump Mode',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'no',
-        'yes 100 percent',
-        'yes 70 percent',
+        'yes_100_percent',
+        'yes_70_percent',
       ]),
     }),
     'context': <ANY>,
@@ -2736,10 +2736,10 @@
     'area_id': None,
     'capabilities': dict({
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'room temp only',
-        'wl interlink pump1',
-        'wl interlink pump2',
-        'wl interlink pump3',
+        'room_temp_only',
+        'wl_interlink_pump1',
+        'wl_interlink_pump2',
+        'wl_interlink_pump3',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -2777,10 +2777,10 @@
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 Remote Controller Room Temp Control',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'room temp only',
-        'wl interlink pump1',
-        'wl interlink pump2',
-        'wl interlink pump3',
+        'room_temp_only',
+        'wl_interlink_pump1',
+        'wl_interlink_pump2',
+        'wl_interlink_pump3',
       ]),
     }),
     'context': <ANY>,
@@ -2800,7 +2800,7 @@
     'capabilities': dict({
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'room',
-        'water out',
+        'water_out',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -2839,7 +2839,7 @@
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 Temperature Reference',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'room',
-        'water out',
+        'water_out',
       ]),
     }),
     'context': <ANY>,
@@ -2858,11 +2858,11 @@
     'area_id': None,
     'capabilities': dict({
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'not used',
-        'thermostat only',
-        'water pump 1',
-        'water pump 2',
-        'water pump 3',
+        'not_used',
+        'thermostat_only',
+        'water_pump_1',
+        'water_pump_2',
+        'water_pump_3',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -2900,11 +2900,11 @@
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 Use Thermostat Zone 1',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'not used',
-        'thermostat only',
-        'water pump 1',
-        'water pump 2',
-        'water pump 3',
+        'not_used',
+        'thermostat_only',
+        'water_pump_1',
+        'water_pump_2',
+        'water_pump_3',
       ]),
     }),
     'context': <ANY>,
@@ -2923,11 +2923,11 @@
     'area_id': None,
     'capabilities': dict({
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'not used',
-        'thermostat only',
-        'water pump 1',
-        'water pump 2',
-        'water pump 3',
+        'not_used',
+        'thermostat_only',
+        'water_pump_1',
+        'water_pump_2',
+        'water_pump_3',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -2965,11 +2965,11 @@
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 Use Thermostat Zone 2',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
-        'not used',
-        'thermostat only',
-        'water pump 1',
-        'water pump 2',
-        'water pump 3',
+        'not_used',
+        'thermostat_only',
+        'water_pump_1',
+        'water_pump_2',
+        'water_pump_3',
       ]),
     }),
     'context': <ANY>,

@@ -5,7 +5,13 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from pysamsungnasa.protocol.enum import DataType
+from pysamsungnasa.protocol.enum import (
+    DataType,
+    DhwReferenceTemp,
+    InFsv2041WaterLawTypeHeating,
+    InFsv2093,
+    InUseThermostat,
+)
 
 from . import Report, entity_id
 
@@ -13,18 +19,18 @@ pytestmark = [pytest.mark.usefixtures("integration"), pytest.mark.platforms("sel
 
 
 @pytest.mark.parametrize(
-    ("key", "message_id", "raw", "label"),
+    ("key", "message_id", "raw", "label", "enum_class"),
     [
-        ("temperature_reference", 16495, "00", "room"),
-        ("temperature_reference", 16495, "01", "water out"),
-        ("water_law_type_heating", 16531, "01", "floor"),
-        ("water_law_type_heating", 16531, "02", "fcu"),
-        ("use_thermostat_zone_1", 16533, "00", "not used"),
-        ("use_thermostat_zone_1", 16533, "01", "thermostat only"),
-        ("remote_controller_room_temp_control", 16679, "01", "room temp only"),
-        ("remote_controller_room_temp_control", 16679, "02", "wl interlink pump1"),
-        ("remote_controller_room_temp_control", 16679, "03", "wl interlink pump2"),
-        ("remote_controller_room_temp_control", 16679, "04", "wl interlink pump3"),
+        ("temperature_reference", 16495, "00", "room", DhwReferenceTemp),
+        ("temperature_reference", 16495, "01", "water_out", DhwReferenceTemp),
+        ("water_law_type_heating", 16531, "01", "floor", InFsv2041WaterLawTypeHeating),
+        ("water_law_type_heating", 16531, "02", "fcu", InFsv2041WaterLawTypeHeating),
+        ("use_thermostat_zone_1", 16533, "00", "not_used", InUseThermostat),
+        ("use_thermostat_zone_1", 16533, "01", "thermostat_only", InUseThermostat),
+        ("remote_controller_room_temp_control", 16679, "01", "room_temp_only", InFsv2093),
+        ("remote_controller_room_temp_control", 16679, "02", "wl_interlink_pump1", InFsv2093),
+        ("remote_controller_room_temp_control", 16679, "03", "wl_interlink_pump2", InFsv2093),
+        ("remote_controller_room_temp_control", 16679, "04", "wl_interlink_pump3", InFsv2093),
     ],
 )
 async def test_enum(
@@ -35,8 +41,9 @@ async def test_enum(
     message_id: int,
     raw: str,
     label: str,
+    enum_class: type,
 ) -> None:
-    """Selecting the displayed option sends its literal byte value."""
+    """Selecting an option sends the matching library enum member."""
     target = entity_id(hass, "select", key)
     assert hass.states.get(target).state == "unknown"
     report("200000", message_id, raw)
@@ -47,6 +54,7 @@ async def test_enum(
     )
     call = mock_nasa.return_value.devices["200000"].write_attribute.await_args
     assert message_id == call.args[0].MESSAGE_ID
+    assert call.kwargs["value"] is enum_class(int(raw, 16))
     assert call.kwargs["value"].value == int(raw, 16)
     assert call.kwargs["mode"] == DataType.REQUEST
 
