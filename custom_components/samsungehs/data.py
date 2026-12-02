@@ -24,6 +24,8 @@ class SamsungEhsData:
     coordinator: SamsungEhsDataUpdateCoordinator
     settings_coordinator: SamsungEhsSettingsCoordinator
     first_run_messages: dict[str, list[int]] = field(default_factory=dict)
+    # (device address, message ID) pairs copied onto a device from other devices.
+    mirrored_messages: set[tuple[str, int]] = field(default_factory=set)
 
     def coordinator_for(self, description: Any) -> SamsungEhsDataUpdateCoordinator:
         """Return the coordinator an entity description asks for."""

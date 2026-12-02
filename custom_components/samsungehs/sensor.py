@@ -112,6 +112,8 @@ class SamsungEhsSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[NasaDevice], Any] | None = None
     enabled_message: type[BaseMessage] | None = None
     use_settings_coordinator: bool = False
+    # Other messages value_fn reads, besides message.
+    messages: tuple[type[BaseMessage], ...] = ()
 
 
 def _three_way_valve(device: NasaDevice) -> str | None:
@@ -188,6 +190,7 @@ OUTDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
     SamsungEhsSensorEntityDescription(
         key=SamsungEhsSensorKey.OUTDOOR_COP,
         translation_key=SamsungEhsSensorKey.OUTDOOR_COP,
+        messages=(indoor.TotalEnergyGenerated, outdoor.OutdoorCumulativeEnergy),
         value_fn=lambda device: (
             (
                 indoor.TotalEnergyGenerated.MESSAGE_ID in device.attributes
@@ -575,8 +578,20 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
             message=entity_description.message,
             key=entity_description.key,
             requires_read=entity_description.requires_read,
+            extra_messages=(
+                *entity_description.messages,
+                *(
+                    (entity_description.enabled_message,)
+                    if entity_description.enabled_message is not None
+                    else ()
+                ),
+            ),
         )
         self.entity_description = entity_description
+        # Lists every attribute of the device, so it changes with every message.
+        self._follows_all_messages = (
+            entity_description.key is SamsungEhsSensorKey.AVAILABLE_ATTRIBUTES
+        )
         if entity_description.enabled_message is not None:
             # Whether a room sensor is fitted rarely changes.
             data = coordinator.config_entry.runtime_data
@@ -652,14 +667,4 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
             self.async_on_remove(
                 settings.async_add_listener(self._handle_coordinator_update)
             )
-        # We need to subscribe to updates for two messages
-        # These are added because they are part of a different type of NASA device
-        if self.entity_description.message is None:
-            return await super().async_added_to_hass()
-        if (
-            self.entity_description.message.MESSAGE_ID in (0x4426, 0x4427)
-            and self._device.device_type == AddressClass.OUTDOOR
-        ):
-            self._subscribe_packet(0x4426, self._device.handle_packet)
-            self._subscribe_packet(0x4427, self._device.handle_packet)
-        return await super().async_added_to_hass()
+        await super().async_added_to_hass()
