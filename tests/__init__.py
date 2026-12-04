@@ -4,6 +4,7 @@ from collections.abc import Callable
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from pysamsungnasa.protocol.enum import DataType
 
 type Report = Callable[[str, int, str | None], None]
 
@@ -20,3 +21,13 @@ def entity_id(
     )
     assert result is not None
     return result
+
+
+# How climate and water heater writes ask the library to confirm them.
+VERIFIED_WRITE = {
+    "mode": DataType.REQUEST,
+    "verify": True,
+    "verify_delay": 1.0,
+    "verify_attempts": 3,
+    "retries": 1,
+}

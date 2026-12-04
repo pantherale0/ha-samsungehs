@@ -7,6 +7,7 @@ import pytest
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from pysamsungnasa import SamsungNasa
+from pysamsungnasa.device import TransactionResult
 from pysamsungnasa.protocol.factory.messages import MESSAGE_PARSERS
 from pysamsungnasa.protocol.factory.messages.basic import (
     DbCodeMiComMainMessage,
@@ -112,6 +113,9 @@ def nasa_client_factory() -> Callable[[str, list[str]], SamsungNasa]:
             )
             device.write_attribute = AsyncMock()
             device.write_attributes = AsyncMock()
+            device.write_attributes_confirmed = AsyncMock(
+                return_value=TransactionResult(outcome="ack", verified=True)
+            )
         return client
 
     return create
