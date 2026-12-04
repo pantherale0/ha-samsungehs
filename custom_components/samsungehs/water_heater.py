@@ -87,7 +87,7 @@ async def async_setup_entry(
 class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
     """Samsung EHS Water Heater class."""
 
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_operation_list = SUPPORTED_STATES
     _attr_translation_key = "dhw"
 
@@ -116,13 +116,13 @@ class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
         )
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         value = self.get_attribute(DhwCurrentTemperature)
         return float(value) if value is not None else None
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target temperature."""
         value = self.get_attribute(DhwTargetTemperature)
         return float(value) if value is not None else None

@@ -11,6 +11,8 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
     InDhwWaterHeaterPower,
 )
 
+from custom_components.samsungehs.water_heater import SamsungEhsWaterHeater
+
 from . import Report, entity_id
 
 pytestmark = [
@@ -108,3 +110,9 @@ async def test_state_unknown_until_power_read(
     assert (
         hass.states.get(entity_id(hass, "water_heater", "dhw")).state == expected_state
     )
+
+
+def test_no_deprecated_temperature_members() -> None:
+    """The entity provides the native_ temperature members Home Assistant expects."""
+    deprecated = {"_attr_temperature_unit", "current_temperature", "target_temperature"}
+    assert not deprecated & vars(SamsungEhsWaterHeater).keys()
