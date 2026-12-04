@@ -1,1 +1,1 @@
-pysamsungnasa==3.0.2
+pysamsungnasa==3.0.4
