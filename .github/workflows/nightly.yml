@@ -1,0 +1,193 @@
+name: Nightly release
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-release
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configure Git authentication
+        run: gh auth setup-git
+
+      - name: Read stable version
+        id: version
+        run: |
+          STABLE_VERSION=$(cat version.txt)
+          echo "stable_version=$STABLE_VERSION" >> $GITHUB_OUTPUT
+          echo "stable_tag=v$STABLE_VERSION" >> $GITHUB_OUTPUT
+
+      - name: Check for new commits since last nightly
+        id: skip_check
+        run: |
+          # Find most recent nightly tag; nightly-YYYYMMDD sorts lexicographically
+          LAST_NIGHTLY=$(git tag -l "nightly-*" | sort -r | head -1)
+
+          if [ -z "$LAST_NIGHTLY" ]; then
+            echo "No previous nightly tag found, proceeding with release"
+            echo "skip=false" >> $GITHUB_OUTPUT
+            echo "last_nightly=" >> $GITHUB_OUTPUT
+          else
+            # Check if there are commits between last nightly and HEAD
+            COMMITS=$(git rev-list --count "$LAST_NIGHTLY..HEAD" 2>/dev/null || echo "0")
+            if [ "$COMMITS" -eq 0 ]; then
+              echo "No new commits since last nightly ($LAST_NIGHTLY), skipping release"
+              echo "skip=true" >> $GITHUB_OUTPUT
+            else
+              echo "Found $COMMITS new commits since $LAST_NIGHTLY, proceeding with release"
+              echo "skip=false" >> $GITHUB_OUTPUT
+            fi
+            echo "last_nightly=$LAST_NIGHTLY" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Clean up previous nightly releases
+        if: steps.skip_check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Delete all nightly releases
+          gh release list --limit 100 --json tagName --jq '.[] | select(.tagName | startswith("nightly-")) | .tagName' | while read -r tag; do
+            echo "Deleting release $tag"
+            gh release delete "$tag" --yes || true
+          done
+
+          # Delete all nightly tags from remote
+          git tag -l "nightly-*" | while read -r tag; do
+            echo "Deleting remote tag $tag"
+            git push origin --delete "$tag" || true
+          done
+
+          # Delete all nightly tags locally so today's tag can be recreated
+          git tag -l "nightly-*" | while read -r tag; do
+            echo "Deleting local tag $tag"
+            git tag --delete "$tag" || true
+          done
+
+      - name: Generate release notes
+        id: notes
+        if: steps.skip_check.outputs.skip != 'true'
+        env:
+          STABLE_TAG: ${{ steps.version.outputs.stable_tag }}
+          STABLE_VERSION: ${{ steps.version.outputs.stable_version }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 <<'PY'
+          import os
+          import re
+          import subprocess
+          from collections import defaultdict
+
+          stable_tag = os.environ["STABLE_TAG"]
+          repository = os.environ["REPOSITORY"]
+
+          log = subprocess.check_output(
+              ["git", "log", "--pretty=%H\t%s", f"{stable_tag}..HEAD"],
+              text=True,
+          ).strip()
+
+          categories = defaultdict(list)
+          for line in log.splitlines():
+              sha, subject = line.split("\t", 1)
+              match = re.match(
+                  r"^(feat|fix|docs|chore|refactor|perf|test|build|ci|revert)(?:\([^)]+\))?!?:",
+                  subject,
+              )
+              if match:
+                  kind = match.group(1)
+                  if kind == "feat":
+                      category = "Features"
+                  elif kind == "fix":
+                      category = "Bug Fixes"
+                  else:
+                      category = "Other"
+              else:
+                  category = "Other"
+              short_sha = sha[:7]
+              commit_link = f"[{short_sha}](https://github.com/{repository}/commit/{sha})"
+              categories[category].append(f"- {subject} ({commit_link})")
+
+          with open("notes.md", "w", encoding="utf-8") as notes:
+              notes.write(f"# Nightly {os.environ['STABLE_VERSION']}-dev\n\n")
+              notes.write(f"Commits since {stable_tag}:\n\n")
+              for category in ("Features", "Bug Fixes", "Other"):
+                  if categories[category]:
+                      notes.write(f"## {category}\n\n")
+                      notes.write("\n".join(categories[category]))
+                      notes.write("\n\n")
+
+          with open("notes.md", encoding="utf-8") as notes:
+              print(notes.read())
+          PY
+
+      - name: Create nightly tag
+        id: tag
+        if: steps.skip_check.outputs.skip != 'true'
+        run: |
+          DATE_TAG=$(date -u +'nightly-%Y%m%d')
+          echo "tag=$DATE_TAG" >> $GITHUB_OUTPUT
+          git tag "$DATE_TAG"
+          git push origin "$DATE_TAG"
+
+      - name: Create nightly release
+        id: release
+        if: steps.skip_check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "${{ steps.tag.outputs.tag }}" \
+            --target main \
+            --title "Nightly ${{ steps.version.outputs.stable_version }}-dev ($(date -u +'%Y-%m-%d'))" \
+            --notes-file notes.md \
+            --prerelease
+
+      - name: Package integration
+        id: package
+        if: steps.skip_check.outputs.skip != 'true'
+        env:
+          STABLE_VERSION: ${{ steps.version.outputs.stable_version }}
+        run: |
+          git archive --format=zip --output="$RUNNER_TEMP/samsungehs.zip" HEAD:custom_components/samsungehs
+          python3 <<'PY'
+          import json
+          import os
+          import zipfile
+
+          zip_path = os.path.join(os.environ["RUNNER_TEMP"], "samsungehs.zip")
+
+          with zipfile.ZipFile(zip_path) as archive:
+              if archive.testzip() is not None:
+                  raise SystemExit("Release ZIP is corrupt")
+              manifest = json.loads(archive.read("manifest.json"))
+              expected_version = os.environ["STABLE_VERSION"]
+              if manifest["version"] != expected_version:
+                  raise SystemExit(
+                      f"Packaged manifest version {manifest['version']} "
+                      f"does not match version.txt {expected_version}"
+                  )
+          PY
+
+      - name: Upload release ZIP
+        if: steps.skip_check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload "${{ steps.tag.outputs.tag }}" "$RUNNER_TEMP/samsungehs.zip" --clobber

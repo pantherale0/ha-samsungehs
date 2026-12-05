@@ -157,6 +157,10 @@ HACS downloads this asset. The archive contains the contents of
 `custom_components/samsungehs` at its root, including translations and service
 definitions.
 
+### Nightly release
+
+A separate nightly workflow (`.github/workflows/nightly.yml`) runs on a `0 0 * * *` cron and via `workflow_dispatch`. It creates a single prerelease tag of the form `nightly-YYYYMMDD`, generates `notes.md` from commits since the last stable release (`v1.3.2`), deletes any previous `nightly-*` releases and tags, and uploads the packaged integration ZIP. It does nothing when `main` has no new commits beyond the most recent nightly. See `docs/superpowers/specs/2026-12-04-nightly-release-design.md` for the design.
+
 To retry packaging after an upload failure, run the **Release** workflow manually
 on `main` with `release_tag` set to the existing release tag, such as `v1.1.0`.
 This replaces the ZIP asset without creating another release. Leave the input
