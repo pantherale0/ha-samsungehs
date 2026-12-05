@@ -57,105 +57,74 @@ jobs:
         if: steps.skip_check.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           # Delete all nightly releases
-          gh release list --repo ${{ github.repository }} --limit 100 --json tagName --jq '.[] | select(.tagName | startswith("nightly-")) | .tagName' | while read tag; do
+          gh release list --limit 100 --json tagName --jq '.[] | select(.tagName | startswith("nightly-")) | .tagName' | while read -r tag; do
             echo "Deleting release $tag"
-            gh release delete "$tag" --repo ${{ github.repository }} --yes || true
+            gh release delete "$tag" --yes || true
           done
-          
+
           # Delete all nightly tags from remote
-          git tag -l "nightly-*" | while read tag; do
+          git tag -l "nightly-*" | while read -r tag; do
             echo "Deleting remote tag $tag"
             git push origin --delete "$tag" || true
           done
 
-      - name: Package integration
-        id: package
-        if: steps.skip_check.outputs.skip != 'true'
-        run: |
-          git archive --format=zip --output="$RUNNER_TEMP/samsungehs.zip" HEAD:custom_components/samsungehs
-          python3 <<'PY'
-          import json
-          import os
-          import zipfile
-          
-          zip_path = os.path.join(os.environ["RUNNER_TEMP"], "samsungehs.zip")
-          
-          with zipfile.ZipFile(zip_path) as archive:
-              if archive.testzip() is not None:
-                  raise SystemExit("Release ZIP is corrupt")
-              manifest = json.loads(archive.read("custom_components/samsungehs/manifest.json"))
-              expected_version = "${{ steps.version.outputs.stable_version }}"
-              if manifest["version"] != expected_version:
-                  raise SystemExit(f"Packaged manifest version {manifest['version']} does not match version.txt {expected_version}")
-          PY
-
-      - name: Upload release ZIP
-        id: upload
-        if: steps.skip_check.outputs.skip != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh release upload "${{ steps.tag.outputs.tag }}" "$RUNNER_TEMP/samsungehs.zip" --clobber
-
       - name: Generate release notes
         id: notes
         if: steps.skip_check.outputs.skip != 'true'
+        env:
+          STABLE_TAG: ${{ steps.version.outputs.stable_tag }}
+          STABLE_VERSION: ${{ steps.version.outputs.stable_version }}
+          REPOSITORY: ${{ github.repository }}
         run: |
-          STABLE_TAG="${{ steps.version.outputs.stable_tag }}"
-          echo "Generating notes from $STABLE_TAG..HEAD"
-          
           python3 <<'PY'
-          import subprocess
+          import os
           import re
+          import subprocess
           from collections import defaultdict
-          
-          stable_tag = "${{ steps.version.outputs.stable_tag }}"
-          
+
+          stable_tag = os.environ["STABLE_TAG"]
+          repository = os.environ["REPOSITORY"]
+
           log = subprocess.check_output(
               ["git", "log", "--pretty=%H\t%s", f"{stable_tag}..HEAD"],
-              text=True
+              text=True,
           ).strip()
-          
-          if not log:
-              commits = []
-          else:
-              commits = [line.split("\t", 1) for line in log.splitlines()]
-          
+
           categories = defaultdict(list)
-          
-          for sha, subject in commits:
-              match = re.match(r"^(feat|fix|docs|chore|refactor|perf|test|build|ci|revert)(?:\([^)]+\))?!?:", subject)
+          for line in log.splitlines():
+              sha, subject = line.split("\t", 1)
+              match = re.match(
+                  r"^(feat|fix|docs|chore|refactor|perf|test|build|ci|revert)(?:\([^)]+\))?!?:",
+                  subject,
+              )
               if match:
-                  ctype = match.group(1).capitalize()
-                  if ctype == "Feat":
-                      cat = "Features"
-                  elif ctype == "Fix":
-                      cat = "Bug Fixes"
+                  kind = match.group(1)
+                  if kind == "feat":
+                      category = "Features"
+                  elif kind == "fix":
+                      category = "Bug Fixes"
                   else:
-                      cat = "Other"
+                      category = "Other"
               else:
-                  cat = "Other"
-              
+                  category = "Other"
               short_sha = sha[:7]
-              commit_link = f"[{short_sha}](https://github.com/${{ github.repository }}/commit/{sha})"
-              categories[cat].append(f"- {subject} ({commit_link})")
-          
-          with open("notes.md", "w") as f:
-              f.write(f"# Nightly {steps.version.outputs.stable_version}-dev\n\n")
-              f.write(f"Commits since {steps.version.outputs.stable_tag}:\n\n")
-              
-              order = ["Features", "Bug Fixes", "Other"]
-              for cat in order:
-                  if categories[cat]:
-                      f.write(f"## {cat}\n\n")
-                      f.write("\n".join(categories[cat]))
-                      f.write("\n\n")
-          
-          with open("notes.md") as f:
-              print(f.read())
+              commit_link = f"[{short_sha}](https://github.com/{repository}/commit/{sha})"
+              categories[category].append(f"- {subject} ({commit_link})")
+
+          with open("notes.md", "w", encoding="utf-8") as notes:
+              notes.write(f"# Nightly {os.environ['STABLE_VERSION']}-dev\n\n")
+              notes.write(f"Commits since {stable_tag}:\n\n")
+              for category in ("Features", "Bug Fixes", "Other"):
+                  if categories[category]:
+                      notes.write(f"## {category}\n\n")
+                      notes.write("\n".join(categories[category]))
+                      notes.write("\n\n")
+
+          with open("notes.md", encoding="utf-8") as notes:
+              print(notes.read())
           PY
 
       - name: Create nightly tag
@@ -172,9 +141,42 @@ jobs:
         if: steps.skip_check.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release create "${{ steps.tag.outputs.tag }}" \
             --target main \
             --title "Nightly ${{ steps.version.outputs.stable_version }}-dev ($(date -u +'%Y-%m-%d'))" \
             --notes-file notes.md \
             --prerelease
+
+      - name: Package integration
+        id: package
+        if: steps.skip_check.outputs.skip != 'true'
+        run: |
+          git archive --format=zip --output="$RUNNER_TEMP/samsungehs.zip" HEAD:custom_components/samsungehs
+          python3 <<'PY'
+          import json
+          import os
+          import zipfile
+
+          zip_path = os.path.join(os.environ["RUNNER_TEMP"], "samsungehs.zip")
+
+          with zipfile.ZipFile(zip_path) as archive:
+              if archive.testzip() is not None:
+                  raise SystemExit("Release ZIP is corrupt")
+              manifest = json.loads(archive.read("manifest.json"))
+              expected_version = os.environ["STABLE_VERSION"]
+              if manifest["version"] != expected_version:
+                  raise SystemExit(
+                      f"Packaged manifest version {manifest['version']} "
+                      f"does not match version.txt {expected_version}"
+                  )
+          PY
+
+      - name: Upload release ZIP
+        if: steps.skip_check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release upload "${{ steps.tag.outputs.tag }}" "$RUNNER_TEMP/samsungehs.zip" --clobber
