@@ -419,3 +419,4 @@ This integration takes a different architectural approach that suited my needs. 
 
 - [pysamsungnasa](https://github.com/pantherale0/pysamsungnasa) - Python library for Samsung NASА protocol
 - [Home Assistant](https://www.home-assistant.io/) - Open-source home automation platform
+- [Heat Pump House Card](https://github.com/wawyed/heat-pump-house-card) - Dashboard card that draws your heat pump as a live diagram, with an optional water tank or phase change store
