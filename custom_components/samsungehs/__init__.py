@@ -21,7 +21,10 @@ from pysamsungnasa.protocol.factory.messages.basic import (
 )
 
 from .const import DOMAIN, LOGGER
-from .coordinator import SamsungEhsDataUpdateCoordinator
+from .coordinator import (
+    SamsungEhsDataUpdateCoordinator,
+    SamsungEhsSettingsCoordinator,
+)
 from .data import SamsungEhsConfigEntry, SamsungEhsData
 from .devices import async_trigger_discovered_device
 from .services import async_register_services
@@ -62,6 +65,13 @@ async def async_setup_entry(
         name=DOMAIN,
         update_interval=timedelta(seconds=15),
     )
+    settings_coordinator = SamsungEhsSettingsCoordinator(
+        hass=hass,
+        config_entry=entry,
+        logger=LOGGER,
+        name=f"{DOMAIN}_settings",
+        update_interval=timedelta(minutes=15),
+    )
 
     async def trigger_new_device(device: NasaDevice) -> None:
         await async_trigger_discovered_device(
@@ -82,6 +92,7 @@ async def async_setup_entry(
     entry.runtime_data = SamsungEhsData(
         client=client,
         coordinator=coordinator,
+        settings_coordinator=settings_coordinator,
     )
 
     try:

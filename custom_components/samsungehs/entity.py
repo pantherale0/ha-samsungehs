@@ -52,9 +52,9 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
             and self._message is not None
             and self._message.MESSAGE_ID is not None
         ):
-            coordinator.config_entry.runtime_data.messages_to_read.setdefault(
-                self._device_address, []
-            ).append(self._message.MESSAGE_ID)
+            coordinator.messages_to_read.setdefault(self._device_address, []).append(
+                self._message.MESSAGE_ID
+            )
 
     @property
     def available(self) -> bool:
