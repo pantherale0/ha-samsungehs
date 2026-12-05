@@ -16,4 +16,16 @@ jobs:
   nightly:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    steps: []
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Read stable version
+        id: version
+        run: |
+          STABLE_VERSION=$(cat version.txt)
+          echo "stable_version=$STABLE_VERSION" >> $GITHUB_OUTPUT
+          echo "stable_tag=v$STABLE_VERSION" >> $GITHUB_OUTPUT
