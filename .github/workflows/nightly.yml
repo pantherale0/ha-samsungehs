@@ -23,6 +23,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Configure Git authentication
+        run: gh auth setup-git
+
       - name: Read stable version
         id: version
         run: |
@@ -69,6 +72,12 @@ jobs:
           git tag -l "nightly-*" | while read -r tag; do
             echo "Deleting remote tag $tag"
             git push origin --delete "$tag" || true
+          done
+
+          # Delete all nightly tags locally so today's tag can be recreated
+          git tag -l "nightly-*" | while read -r tag; do
+            echo "Deleting local tag $tag"
+            git tag --delete "$tag" || true
           done
 
       - name: Generate release notes
@@ -152,6 +161,8 @@ jobs:
       - name: Package integration
         id: package
         if: steps.skip_check.outputs.skip != 'true'
+        env:
+          STABLE_VERSION: ${{ steps.version.outputs.stable_version }}
         run: |
           git archive --format=zip --output="$RUNNER_TEMP/samsungehs.zip" HEAD:custom_components/samsungehs
           python3 <<'PY'
