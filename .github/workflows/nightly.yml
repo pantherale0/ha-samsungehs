@@ -53,6 +53,23 @@ jobs:
             echo "last_nightly=$LAST_NIGHTLY" >> $GITHUB_OUTPUT
           fi
 
+      - name: Clean up previous nightly releases
+        if: steps.skip_check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Delete all nightly releases
+          gh release list --repo ${{ github.repository }} --limit 100 --json tagName --jq '.[] | select(.tagName | startswith("nightly-")) | .tagName' | while read tag; do
+            echo "Deleting release $tag"
+            gh release delete "$tag" --repo ${{ github.repository }} --yes || true
+          done
+          
+          # Delete all nightly tags from remote
+          git tag -l "nightly-*" | while read tag; do
+            echo "Deleting remote tag $tag"
+            git push origin --delete "$tag" || true
+          done
+
       - name: Package integration
         id: package
         if: steps.skip_check.outputs.skip != 'true'
