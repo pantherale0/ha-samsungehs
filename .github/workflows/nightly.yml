@@ -24,7 +24,11 @@ jobs:
           persist-credentials: false
 
       - name: Configure Git authentication
-        run: gh auth setup-git
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth login --with-token <<< "$GH_TOKEN"
+          gh auth setup-git
 
       - name: Read stable version
         id: version
