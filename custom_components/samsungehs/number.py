@@ -126,6 +126,8 @@ class SamsungEHSNumberEntityDescription(NumberEntityDescription):
     available_fn: Callable[[SamsungEhsEntity], bool] | None = None
     value_fn: Callable[[NasaDevice], float | None] | None = None
     requires_read: bool = False
+    # Other messages available_fn or value_fn read, besides message.
+    messages: tuple[type[BaseMessage], ...] = ()
 
 
 NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
@@ -157,6 +159,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
             entity.get_attribute(InFsv5051) is not None
             and bool(entity.get_attribute(InFsv5051))
         ),
+        messages=(InFsv5051,),
     ),
     SamsungEHSNumberEntityDescription(
         key=SamsungEHSNumberKey.DHW_DISINFECTION_START_HOUR,
@@ -529,6 +532,7 @@ class SamsungEHSNumber(SamsungEhsEntity, NumberEntity):
             key=description.key,
             requires_read=description.requires_read,
             subentry=subentry,
+            extra_messages=description.messages,
         )
         self.entity_description = description
         self._attr_mode = NumberMode.BOX

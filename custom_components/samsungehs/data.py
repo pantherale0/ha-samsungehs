@@ -21,6 +21,8 @@ class SamsungEhsData:
     coordinator: SamsungEhsDataUpdateCoordinator
     messages_to_read: dict[str, list[int]] = field(default_factory=dict)
     first_run_messages: dict[str, list[int]] = field(default_factory=dict)
+    # (device address, message ID) pairs copied onto a device from other devices.
+    mirrored_messages: set[tuple[str, int]] = field(default_factory=set)
 
 
 type SamsungEhsConfigEntry = ConfigEntry[SamsungEhsData]
