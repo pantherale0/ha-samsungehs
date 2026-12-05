@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import partial
 from typing import TYPE_CHECKING
 
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from pysamsungnasa.protocol.factory.messages.basic import (
@@ -46,21 +47,25 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
         self._device_address = address
         self._attr_unique_id = f"{self.entry_id}_{self._device_address}_{key}"
         self._message = message
+        self._uses_settings_coordinator = (
+            coordinator is coordinator.config_entry.runtime_data.settings_coordinator
+        )
         if (
             requires_read
             and self._device_address is not None
             and self._message is not None
             and self._message.MESSAGE_ID is not None
         ):
-            coordinator.messages_to_read.setdefault(self._device_address, []).append(
-                self._message.MESSAGE_ID
+            coordinator.config_entry.runtime_data.register_poll(
+                coordinator, self._device_address, self._message.MESSAGE_ID
             )
 
     @property
     def available(self) -> bool:
         """Return if entity is available."""
+        # Every entity follows the live coordinator, which owns the connection.
         return (
-            super().available
+            self.coordinator.config_entry.runtime_data.coordinator.last_update_success
             and self._device_address
             in self.coordinator.config_entry.runtime_data.client.devices
             and self.coordinator.config_entry.runtime_data.client.client.is_connected
@@ -125,6 +130,23 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
             return None
         return attribute.VALUE
 
+    async def _async_read_back(self) -> None:
+        """Read a setting again after writing it, ahead of its slow poll."""
+        if (
+            not self._uses_settings_coordinator
+            or self._message is None
+            or self._message.MESSAGE_ID is None
+        ):
+            return
+        await self.coordinator.config_entry.runtime_data.client.client.nasa_read(
+            [self._message.MESSAGE_ID], self._device_address
+        )
+
+    @callback
+    def _handle_device_report(self, _device: NasaDevice) -> None:
+        """Publish a report without forcing the settings to be read again."""
+        self.async_schedule_update_ha_state()
+
     def _add_first_run_message(self, message: type[BaseMessage]) -> None:
         """Add a message to be read on first run."""
         if self._device_address is not None and message.MESSAGE_ID is not None:
@@ -132,10 +154,10 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
                 self._device_address, []
             ).append(message.MESSAGE_ID)
 
-    def _subscribe_packet(self, message_id: int, callback: Callable[..., None]) -> None:
+    def _subscribe_packet(self, message_id: int, handler: Callable[..., None]) -> None:
         """Subscribe to a parser message for this entity's lifetime."""
         parser = self.coordinator.config_entry.runtime_data.client.parser
-        listener = partial(callback)
+        listener = partial(handler)
         parser.add_packet_listener(message_id, listener)
         self.async_on_remove(
             partial(parser.remove_packet_listener, message_id, listener)
@@ -150,8 +172,14 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
         if self._message:
             self._add_first_run_message(self._message)
 
+        device_callback = self.async_schedule_update_ha_state
+        if self._uses_settings_coordinator:
+            device_callback = self._handle_device_report
+            live = self.coordinator.config_entry.runtime_data.coordinator
+            self.async_on_remove(
+                live.async_add_listener(self._handle_coordinator_update)
+            )
+
         device = self._device
-        device.add_device_callback(self.async_schedule_update_ha_state)
-        self.async_on_remove(
-            partial(device.remove_device_callback, self.async_schedule_update_ha_state)
-        )
+        device.add_device_callback(device_callback)
+        self.async_on_remove(partial(device.remove_device_callback, device_callback))

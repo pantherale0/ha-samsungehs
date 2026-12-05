@@ -61,6 +61,7 @@ class SamsungEhsBinarySensorEntityDescription(BinarySensorEntityDescription):
     """Description for Samsung EHS binary sensor entities."""
 
     requires_read: bool = False
+    use_settings_coordinator: bool = False
     message: type[BaseMessage] | None = None
     messages_expected_value: Any | None = None
 
@@ -110,6 +111,7 @@ INDOOR_ENTITY_DESCRIPTIONS = (
         message=indoor.InRoomTempSensorMessage,
         messages_expected_value=True,
         requires_read=True,
+        use_settings_coordinator=True,
     ),
     SamsungEhsBinarySensorEntityDescription(
         key=SamsungEhsBinarySensorKey.ZONE_2_EXTERNAL_ROOM_SENSOR_ENABLED,
@@ -117,6 +119,7 @@ INDOOR_ENTITY_DESCRIPTIONS = (
         message=indoor.InRoomTempSensorZone2Message,
         messages_expected_value=True,
         requires_read=True,
+        use_settings_coordinator=True,
     ),
     SamsungEhsBinarySensorEntityDescription(
         key=SamsungEhsBinarySensorKey.INDOOR_DHW_ON,
@@ -188,7 +191,9 @@ async def async_setup_entry(
             async_add_entities(
                 (
                     SamsungEhsBinarySensor(
-                        coordinator=entry.runtime_data.coordinator,
+                        coordinator=entry.runtime_data.coordinator_for(
+                            entity_description
+                        ),
                         entity_description=entity_description,
                         subentry=subentry,
                     )
@@ -201,7 +206,9 @@ async def async_setup_entry(
             async_add_entities(
                 (
                     SamsungEhsBinarySensor(
-                        coordinator=entry.runtime_data.coordinator,
+                        coordinator=entry.runtime_data.coordinator_for(
+                            entity_description
+                        ),
                         entity_description=entity_description,
                         subentry=subentry,
                     )

@@ -111,6 +111,7 @@ class SamsungEhsSensorEntityDescription(SensorEntityDescription):
     message: type[BaseMessage] | None = None
     value_fn: Callable[[NasaDevice], Any] | None = None
     enabled_message: type[BaseMessage] | None = None
+    use_settings_coordinator: bool = False
 
 
 def _three_way_valve(device: NasaDevice) -> str | None:
@@ -486,6 +487,7 @@ INDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         message=indoor.InFsv5021,
         requires_read=True,
+        use_settings_coordinator=True,
     ),
     SamsungEhsSensorEntityDescription(
         key=SamsungEhsSensorKey.DHW_MIN_OPERATING_TIME,
@@ -517,7 +519,7 @@ async def async_setup_entry(
         async_add_entities(
             [
                 SamsungEhsSensor(
-                    coordinator=entry.runtime_data.coordinator,
+                    coordinator=entry.runtime_data.coordinator_for(entity_description),
                     subentry=subentry,
                     entity_description=entity_description,
                 )
@@ -529,7 +531,9 @@ async def async_setup_entry(
             async_add_entities(
                 [
                     SamsungEhsSensor(
-                        coordinator=entry.runtime_data.coordinator,
+                        coordinator=entry.runtime_data.coordinator_for(
+                            entity_description
+                        ),
                         subentry=subentry,
                         entity_description=entity_description,
                     )
@@ -541,7 +545,9 @@ async def async_setup_entry(
             async_add_entities(
                 [
                     SamsungEhsSensor(
-                        coordinator=entry.runtime_data.coordinator,
+                        coordinator=entry.runtime_data.coordinator_for(
+                            entity_description
+                        ),
                         subentry=subentry,
                         entity_description=entity_description,
                     )
@@ -572,10 +578,13 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
         )
         self.entity_description = entity_description
         if entity_description.enabled_message is not None:
-            messages = coordinator.messages_to_read.setdefault(self._device_address, [])
-            message_id = entity_description.enabled_message.MESSAGE_ID
-            if message_id not in messages:
-                messages.append(message_id)
+            # Whether a room sensor is fitted rarely changes.
+            data = coordinator.config_entry.runtime_data
+            data.register_poll(
+                data.settings_coordinator,
+                self._device_address,
+                entity_description.enabled_message.MESSAGE_ID,
+            )
 
     @property
     def native_value(self) -> str | int | float | None:
@@ -635,6 +644,14 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
 
     async def async_added_to_hass(self) -> None:
         """Execute when entity is added to hass."""
+        if (enabled_message := self.entity_description.enabled_message) is not None:
+            # The flag's own entity may be disabled: read it at start-up, and
+            # listen so the settings coordinator keeps polling it.
+            self._add_first_run_message(enabled_message)
+            settings = self.coordinator.config_entry.runtime_data.settings_coordinator
+            self.async_on_remove(
+                settings.async_add_listener(self._handle_coordinator_update)
+            )
         # We need to subscribe to updates for two messages
         # These are added because they are part of a different type of NASA device
         if self.entity_description.message is None:

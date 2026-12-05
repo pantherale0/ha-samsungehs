@@ -126,6 +126,7 @@ class SamsungEHSNumberEntityDescription(NumberEntityDescription):
     available_fn: Callable[[SamsungEhsEntity], bool] | None = None
     value_fn: Callable[[NasaDevice], float | None] | None = None
     requires_read: bool = False
+    use_settings_coordinator: bool = True
 
 
 NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
@@ -504,7 +505,11 @@ async def async_setup_entry(
             continue
         async_add_entities(
             [
-                SamsungEHSNumber(entry.runtime_data.coordinator, description, subentry)
+                SamsungEHSNumber(
+                    entry.runtime_data.coordinator_for(description),
+                    description,
+                    subentry,
+                )
                 for description in NUMBERS
             ],
             config_subentry_id=subentry.subentry_id,
@@ -565,3 +570,4 @@ class SamsungEHSNumber(SamsungEhsEntity, NumberEntity):
             await self._device.write_attribute(
                 self._message, value=value, mode=DataType.REQUEST
             )
+        await self._async_read_back()
