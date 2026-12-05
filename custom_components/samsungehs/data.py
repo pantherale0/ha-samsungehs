@@ -10,7 +10,10 @@ from homeassistant.config_entries import ConfigEntry
 if TYPE_CHECKING:
     from pysamsungnasa import SamsungNasa
 
-    from .coordinator import SamsungEhsDataUpdateCoordinator
+    from .coordinator import (
+        SamsungEhsDataUpdateCoordinator,
+        SamsungEhsSettingsCoordinator,
+    )
 
 
 @dataclass
@@ -19,7 +22,7 @@ class SamsungEhsData:
 
     client: SamsungNasa
     coordinator: SamsungEhsDataUpdateCoordinator
-    messages_to_read: dict[str, list[int]] = field(default_factory=dict)
+    settings_coordinator: SamsungEhsSettingsCoordinator
     first_run_messages: dict[str, list[int]] = field(default_factory=dict)
 
 

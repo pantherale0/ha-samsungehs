@@ -572,11 +572,7 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
         )
         self.entity_description = entity_description
         if entity_description.enabled_message is not None:
-            messages = (
-                coordinator.config_entry.runtime_data.messages_to_read.setdefault(
-                    self._device_address, []
-                )
-            )
+            messages = coordinator.messages_to_read.setdefault(self._device_address, [])
             message_id = entity_description.enabled_message.MESSAGE_ID
             if message_id not in messages:
                 messages.append(message_id)

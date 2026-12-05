@@ -43,7 +43,7 @@ async def test_transitions(
 async def test_poll_dependencies(integration: MockConfigEntry) -> None:
     """Both zone flags and readings are included in recurring transport reads."""
     assert {0x4076, 0x423A, 0x4118, 0x42DA} <= set(
-        integration.runtime_data.messages_to_read["200000"]
+        integration.runtime_data.coordinator.messages_to_read["200000"]
     )
 
 

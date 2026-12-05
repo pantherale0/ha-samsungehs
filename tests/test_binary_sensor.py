@@ -48,4 +48,6 @@ async def test_states(
 
 async def test_poll_dependencies(integration: MockConfigEntry) -> None:
     """DHW operating and booster heater changes are not announced, so poll them."""
-    assert {0x408B, 0x4087} <= set(integration.runtime_data.messages_to_read["200000"])
+    assert {0x408B, 0x4087} <= set(
+        integration.runtime_data.coordinator.messages_to_read["200000"]
+    )
