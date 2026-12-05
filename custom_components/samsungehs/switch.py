@@ -53,6 +53,7 @@ class SamsungEHSSwitchEntityDescription(SwitchEntityDescription):
     on_value: Any = True
     off_value: Any = False
     requires_read: bool = False
+    use_settings_coordinator: bool = True
 
 
 SWITCHES: tuple[SamsungEHSSwitchEntityDescription, ...] = (
@@ -66,6 +67,8 @@ SWITCHES: tuple[SamsungEHSSwitchEntityDescription, ...] = (
         key=SamsungEHSSwitchKey.QUIET_MODE,
         translation_key=SamsungEHSSwitchKey.QUIET_MODE,
         message=InSilenceMessage,
+        # The wired controller can switch quiet mode on a timetable.
+        use_settings_coordinator=False,
         on_value=InSilence.ON,
         off_value=InSilence.OFF,
         requires_read=True,
@@ -97,7 +100,11 @@ async def async_setup_entry(
             continue
         async_add_entities(
             [
-                SamsungEHSSwitch(entry.runtime_data.coordinator, description, subentry)
+                SamsungEHSSwitch(
+                    entry.runtime_data.coordinator_for(description),
+                    description,
+                    subentry,
+                )
                 for description in SWITCHES
             ],
             config_subentry_id=subentry.subentry_id,
@@ -145,6 +152,7 @@ class SamsungEHSSwitch(SamsungEhsEntity, SwitchEntity):
             value=self.entity_description.on_value,
             mode=DataType.REQUEST,
         )
+        await self._async_read_back()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
@@ -153,3 +161,4 @@ class SamsungEHSSwitch(SamsungEhsEntity, SwitchEntity):
             value=self.entity_description.off_value,
             mode=DataType.REQUEST,
         )
+        await self._async_read_back()

@@ -138,6 +138,8 @@ async def test_settings_poll_every_15_minutes(
     runtime.coordinator.messages_to_read = {}
     runtime.settings_coordinator.messages_to_read = {"200000": [0x4093]}
     remove_listener = runtime.settings_coordinator.async_add_listener(lambda: None)
+    # Arm the schedule on the frozen clock
+    await runtime.settings_coordinator.async_refresh()
     read = mock_nasa.return_value.client.nasa_read
     settings_read = call([0x4093], "200000")
     read.reset_mock()

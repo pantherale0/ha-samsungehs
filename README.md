@@ -345,7 +345,7 @@ This integration supports Samsung EHS systems that communicate via the NASА pro
 The integration uses `pysamsungnasa` for the Samsung NASА protocol and `serialx` for the underlying serial transport. It:
 
 1. Opens the selected local serial port, serial proxy, or manually configured network serial connection
-2. Continuously polls the device for status updates (every 15 seconds by default)
+2. Continuously polls the device for status updates (every 15 seconds). Polled settings (such as field setting values, and whether room sensors are fitted) rarely change, so they are read at start-up and then every 15 minutes. To read them sooner, for example after changing one at the wired controller, call the [`homeassistant.update_entity`](https://www.home-assistant.io/actions/homeassistant.update_entity/) action on one of the setting entities
 3. Translates device-specific protocols into Home Assistant entities
 4. Provides climate control, water heater management, and sensor monitoring capabilities
 

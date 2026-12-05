@@ -74,6 +74,7 @@ class SamsungEHSSelectEntityDescription(SelectEntityDescription):
     message: type[BaseMessage]
     options: type[SamsungEnum]
     requires_read: bool = False
+    use_settings_coordinator: bool = True
 
 
 SELECTS: tuple[SamsungEHSSelectEntityDescription, ...] = (
@@ -142,7 +143,11 @@ async def async_setup_entry(
             continue
         async_add_entities(
             [
-                SamsungEHSSelect(entry.runtime_data.coordinator, description, subentry)
+                SamsungEHSSelect(
+                    entry.runtime_data.coordinator_for(description),
+                    description,
+                    subentry,
+                )
                 for description in SELECTS
             ],
             config_subentry_id=subentry.subentry_id,
@@ -200,4 +205,5 @@ class SamsungEHSSelect(SamsungEhsEntity, SelectEntity):
                 await self._device.write_attribute(
                     self._message, value=member, mode=DataType.REQUEST
                 )
+                await self._async_read_back()
                 return
