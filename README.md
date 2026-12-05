@@ -2,25 +2,11 @@
 
 > **⚠️ Stability Note**
 >
-> This integration is stable and ready for use. However, it may not cover all Samsung EHS device models and configurations. Some features or device compatibility may vary depending on your specific setup.
->
-> **Technology Readiness Level**: TRL 7 (System prototype demonstration in operational environment)
+> This integration is stable and ready for use. However, it may not cover all Samsung EHS device models and configurations. Some features or device compatibility may vary depending on your specific setup, please open an issue if something does not look right.
 
 ## Overview
 
 The Samsung EHS integration brings control and monitoring of Samsung Environmental Heat System (EHS) devices to Home Assistant. This integration communicates with Samsung heat pump and heat recovery ventilation systems using the NASА protocol over a local serial connection or a network serial bridge.
-
-## Why does this exist?
-
-I wanted a local-only solution without relying on Samsung's commercial modbus adapter or their cloud-based WiFi kit (which requires internet connectivity for monitoring and control).
-
-While there are excellent existing projects in this space that have paved the way, I created this integration to address my specific requirements and use case:
-
-- **Samsung HVAC AC component for ESPHome** - This project has done fantastic work and much of the protocol understanding comes from their efforts. For my setup, I needed more flexibility in discovering and monitoring custom registers, and wanted to avoid dedicating the UART connection exclusively to one component. Over extended periods, I also observed some challenges with packet processing in my environment.
-
-- **Samsung EHS -> MQTT** - Another solid project that works well for many users. I wanted a solution that integrated more tightly with Home Assistant's native entities and didn't require running a separate add-on or dedicated device. I also needed support for asynchronous communication patterns to address the message processing problems.
-
-This integration takes a different architectural approach that suited my needs. All of these solutions have contributed valuable knowledge to the community.
 
 ## Features
 
@@ -416,6 +402,18 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 ## Support
 
 For issues, feature requests, or questions, please use the [GitHub issue tracker](https://github.com/pantherale0/ha-samsungehs/issues).
+
+## Why does this exist?
+
+I wanted a local-only solution without relying on Samsung's commercial modbus adapter or their cloud-based WiFi kit (which requires internet connectivity for monitoring and control).
+
+While there are excellent existing projects in this space that have paved the way, I created this integration to address my specific requirements and use case:
+
+- **Samsung HVAC AC component for ESPHome** - This project has done fantastic work and much of the protocol understanding comes from their efforts. For my setup, I needed more flexibility in discovering and monitoring custom registers, and wanted to avoid dedicating the UART connection exclusively to one component. Over extended periods, I also observed some challenges with packet processing in my environment.
+
+- **Samsung EHS -> MQTT** - Another solid project that works well for many users. I wanted a solution that integrated more tightly with Home Assistant's native entities and didn't require running a separate add-on or dedicated device. I also needed support for asynchronous communication patterns to address the message processing problems.
+
+This integration takes a different architectural approach that suited my needs. All of these solutions have contributed valuable knowledge to the community.
 
 ## Related Projects
 
