@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pysamsungnasa.protocol.enum import DataType, DhwOpMode
+from pysamsungnasa.protocol.enum import DhwOpMode
 from pysamsungnasa.protocol.factory.messages.indoor import (
     DhwTargetTemperature,
     InDhwOpMode,
@@ -13,7 +13,7 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
 
 from custom_components.samsungehs.water_heater import SamsungEhsWaterHeater
 
-from . import Report, entity_id
+from . import VERIFIED_WRITE, Report, entity_id
 
 pytestmark = [
     pytest.mark.usefixtures("indoor_reports"),
@@ -37,8 +37,9 @@ async def test_temperature(hass: HomeAssistant, mock_nasa: MagicMock) -> None:
         {"entity_id": entity_id(hass, "water_heater", "dhw"), "temperature": 50},
         blocking=True,
     )
-    mock_nasa.return_value.devices["200000"].write_attribute.assert_awaited_once_with(
-        DhwTargetTemperature, 50, mode=DataType.REQUEST
+    device = mock_nasa.return_value.devices["200000"]
+    device.write_attributes_confirmed.assert_awaited_once_with(
+        {DhwTargetTemperature: 50}, **VERIFIED_WRITE
     )
 
 
@@ -61,8 +62,9 @@ async def test_operation(
         {"entity_id": entity_id(hass, "water_heater", "dhw"), "operation_mode": mode},
         blocking=True,
     )
-    mock_nasa.return_value.devices["200000"].write_attributes.assert_awaited_once_with(
-        {InDhwWaterHeaterPower: True, InDhwOpMode: expected}, mode=DataType.REQUEST
+    device = mock_nasa.return_value.devices["200000"]
+    device.write_attributes_confirmed.assert_awaited_once_with(
+        {InDhwWaterHeaterPower: True, InDhwOpMode: expected}, **VERIFIED_WRITE
     )
 
 
@@ -78,8 +80,9 @@ async def test_power(
     if action == "set_operation_mode":
         data["operation_mode"] = "off"
     await hass.services.async_call("water_heater", action, data, blocking=True)
-    mock_nasa.return_value.devices["200000"].write_attribute.assert_awaited_once_with(
-        InDhwWaterHeaterPower, value=value, mode=DataType.REQUEST
+    device = mock_nasa.return_value.devices["200000"]
+    device.write_attributes_confirmed.assert_awaited_once_with(
+        {InDhwWaterHeaterPower: value}, **VERIFIED_WRITE
     )
 
 

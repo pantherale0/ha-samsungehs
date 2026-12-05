@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from homeassistant.exceptions import HomeAssistantError
 from pysamsungnasa.device import NasaDevice
 from pysamsungnasa.protocol.enum import (
     DataType,
@@ -20,6 +21,8 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
     InWaterOutletTargetTemperature,
 )
 from pysamsungnasa.protocol.factory.types import BaseMessage
+
+from .const import LOGGER, WRITE_RETRIES, WRITE_VERIFY_DELAY, WRITE_VERIFY_READS
 
 
 def get_temperature_control_mode(device: NasaDevice) -> str | None:
@@ -63,17 +66,13 @@ async def async_set_space_heating_target_temperature(
 ) -> None:
     """Set the space heating target using the configured temperature control."""
     if get_temperature_control_mode(device) == "target_water_temperature":
-        await device.write_attribute(
-            InWaterOutletTargetTemperature, temperature, mode=DataType.REQUEST
+        await async_write_verified(
+            device, {InWaterOutletTargetTemperature: temperature}
         )
     elif get_temperature_control_mode(device) == "water_law_offset":
-        await device.write_attribute(
-            InWaterLawOffsetTemperature, temperature, mode=DataType.REQUEST
-        )
+        await async_write_verified(device, {InWaterLawOffsetTemperature: temperature})
     elif get_temperature_control_mode(device) == "target_room_temperature":
-        await device.write_attribute(
-            InTargetTemperature, temperature, mode=DataType.REQUEST
-        )
+        await async_write_verified(device, {InTargetTemperature: temperature})
     else:
         return
 
@@ -95,3 +94,37 @@ def get_dict_value(
 def convert_enum_to_select_options(enum_class: type[SamsungEnum]) -> list[str]:
     """Convert a SamsungEnum class to a list of select options."""
     return [member.name.lower() for member in enum_class]
+
+
+async def async_write_verified(
+    device: NasaDevice, values: dict[type[BaseMessage], Any]
+) -> None:
+    """
+    Send values as one NASA request and confirm the unit applied them.
+
+    The library reads the values back and resends once if the unit did not
+    apply them. A write known to have failed raises HomeAssistantError. One that
+    could not be read back is only logged, and one replaced by a newer command
+    is left to that command.
+    """
+    result = await device.write_attributes_confirmed(
+        values,
+        mode=DataType.REQUEST,
+        verify=True,
+        verify_delay=WRITE_VERIFY_DELAY,
+        verify_attempts=WRITE_VERIFY_READS,
+        retries=WRITE_RETRIES,
+    )
+    if result.verified or result.outcome == "superseded":
+        return
+    names = ", ".join(message.__name__ for message in values)
+    if result.verified is False:
+        msg = f"The heat pump did not apply {names}"
+    elif result.outcome == "nack":
+        msg = f"The heat pump rejected {names}"
+    elif result.outcome == "failed":
+        msg = f"{names} could not be sent to the heat pump"
+    else:
+        LOGGER.warning("Write of %s could not be confirmed (%s)", names, result.outcome)
+        return
+    raise HomeAssistantError(msg)

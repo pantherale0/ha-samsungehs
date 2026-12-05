@@ -4,13 +4,13 @@ from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pysamsungnasa.protocol.enum import DataType, InOperationMode, InOperationPower
+from pysamsungnasa.protocol.enum import InOperationMode, InOperationPower
 from pysamsungnasa.protocol.factory.messages import MESSAGE_PARSERS, indoor
 from pysamsungnasa.protocol.factory.messages.outdoor import (
     OutdoorOperationStatusMessage,
 )
 
-from . import Report, entity_id
+from . import VERIFIED_WRITE, Report, entity_id
 
 pytestmark = [
     pytest.mark.usefixtures("indoor_reports"),
@@ -67,10 +67,12 @@ async def test_control_source(
         {"entity_id": climate, "temperature": 22.0},
         blocking=True,
     )
-    write = mock_nasa.return_value.devices["200000"].write_attribute
-    assert message_id == write.await_args.args[0].MESSAGE_ID
-    assert write.await_args.args[1] == 22.0
-    assert write.await_args.kwargs == {"mode": DataType.REQUEST}
+    write = mock_nasa.return_value.devices["200000"].write_attributes_confirmed
+    values = write.await_args.args[0]
+    assert [(msg.MESSAGE_ID, value) for msg, value in values.items()] == [
+        (message_id, 22.0)
+    ]
+    assert write.await_args.kwargs == VERIFIED_WRITE
 
 
 @pytest.mark.parametrize("missing", [0x4095, 0x4096, 0x406F])
@@ -99,7 +101,7 @@ async def test_missing_inputs(
         {"entity_id": climate, "temperature": 22.0},
         blocking=True,
     )
-    device.write_attribute.assert_not_awaited()
+    device.write_attributes_confirmed.assert_not_awaited()
     report("200000", missing, "00")
     await hass.async_block_till_done()
     assert hass.states.get(climate).attributes["temperature"] == 21.0
@@ -125,14 +127,13 @@ async def test_hvac_mode(
         blocking=True,
     )
     device = mock_nasa.return_value.devices["200000"]
-    device.write_attribute.assert_not_awaited()
-    device.write_attributes.assert_awaited_once()
-    call = device.write_attributes.await_args
+    device.write_attributes_confirmed.assert_awaited_once()
+    call = device.write_attributes_confirmed.await_args
     assert [(msg.MESSAGE_ID, value) for msg, value in call.args[0].items()] == [
         (0x4001, expected),
         (0x4000, InOperationPower.ON_STATE_1),
     ]
-    assert call.kwargs == {"mode": DataType.REQUEST}
+    assert call.kwargs == VERIFIED_WRITE
 
 
 @pytest.mark.parametrize(
@@ -151,8 +152,9 @@ async def test_power(
     if action == "set_hvac_mode":
         data["hvac_mode"] = "off"
     await hass.services.async_call("climate", action, data, blocking=True)
-    mock_nasa.return_value.devices["200000"].write_attribute.assert_awaited_once_with(
-        indoor.InOperationPowerMessage, value, mode=DataType.REQUEST
+    device = mock_nasa.return_value.devices["200000"]
+    device.write_attributes_confirmed.assert_awaited_once_with(
+        {indoor.InOperationPowerMessage: value}, **VERIFIED_WRITE
     )
 
 

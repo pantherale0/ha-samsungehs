@@ -15,7 +15,7 @@ from homeassistant.components.water_heater import (
 )
 from homeassistant.const import STATE_OFF, UnitOfTemperature
 from pysamsungnasa.helpers import Address
-from pysamsungnasa.protocol.enum import AddressClass, DataType, DhwOpMode
+from pysamsungnasa.protocol.enum import AddressClass, DhwOpMode
 from pysamsungnasa.protocol.factory.messages.indoor import (
     DhwCurrentTemperature,
     DhwTargetTemperature,
@@ -24,6 +24,7 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
 )
 
 from .entity import SamsungEhsEntity
+from .helpers import async_write_verified
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigSubentry
@@ -143,8 +144,8 @@ class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set new target temperature."""
-        await self._device.write_attribute(
-            DhwTargetTemperature, kwargs["temperature"], mode=DataType.REQUEST
+        await async_write_verified(
+            self._device, {DhwTargetTemperature: kwargs["temperature"]}
         )
 
     async def async_set_operation_mode(self, operation_mode: str) -> None:
@@ -153,25 +154,21 @@ class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
             await self.async_turn_off()
             return
         # Turn dhw power on and send new mode.
-        await self._device.write_attributes(
+        await async_write_verified(
+            self._device,
             {
                 InDhwWaterHeaterPower: True,
                 InDhwOpMode: HASS_TO_EHS_STATE[operation_mode],
             },
-            mode=DataType.REQUEST,
         )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the water heater on."""
-        await self._device.write_attribute(
-            InDhwWaterHeaterPower, value=True, mode=DataType.REQUEST
-        )
+        await async_write_verified(self._device, {InDhwWaterHeaterPower: True})
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the water heater off."""
-        await self._device.write_attribute(
-            InDhwWaterHeaterPower, value=False, mode=DataType.REQUEST
-        )
+        await async_write_verified(self._device, {InDhwWaterHeaterPower: False})
 
     async def async_added_to_hass(self) -> None:
         """Call when the entity is added to HASS."""

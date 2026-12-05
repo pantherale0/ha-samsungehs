@@ -14,7 +14,6 @@ from homeassistant.const import UnitOfTemperature
 from pysamsungnasa.helpers import Address
 from pysamsungnasa.protocol.enum import (
     AddressClass,
-    DataType,
     In3WayValve,
     InOperationMode,
     InOperationPower,
@@ -43,6 +42,7 @@ from pysamsungnasa.protocol.factory.messages.outdoor import (
 from .entity import SamsungEhsEntity
 from .helpers import (
     async_set_space_heating_target_temperature,
+    async_write_verified,
     get_temperature_control_mode,
 )
 
@@ -235,24 +235,24 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
             if hvac_mode == HVACMode.OFF:
                 await self.async_turn_off()
                 return
-            await self._device.write_attributes(
+            await async_write_verified(
+                self._device,
                 {
                     InOperationModeMessage: HASS_TO_EHS_OP[hvac_mode],
                     InOperationPowerMessage: InOperationPower.ON_STATE_1,
                 },
-                mode=DataType.REQUEST,
             )
 
     async def async_turn_off(self) -> None:
         """Turn the climate off."""
-        await self._device.write_attribute(
-            InOperationPowerMessage, InOperationPower.OFF, mode=DataType.REQUEST
+        await async_write_verified(
+            self._device, {InOperationPowerMessage: InOperationPower.OFF}
         )
 
     async def async_turn_on(self) -> None:
         """Turn the climate on."""
-        await self._device.write_attribute(
-            InOperationPowerMessage, InOperationPower.ON_STATE_1, mode=DataType.REQUEST
+        await async_write_verified(
+            self._device, {InOperationPowerMessage: InOperationPower.ON_STATE_1}
         )
 
     def _handle_packet(self, *_args: Any, **__kwargs: Any) -> None:
