@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.4.0](https://github.com/pantherale0/ha-samsungehs/compare/v1.3.2...v1.4.0) (2026-12-06)
+
+
+### Features
+
+* confirm climate and water heater writes by reading them back ([#57](https://github.com/pantherale0/ha-samsungehs/issues/57)) ([0cb79e6](https://github.com/pantherale0/ha-samsungehs/commit/0cb79e6e955678c69bfc96539246240344b8bf3b))
+* poll settings every 15 minutes ([#68](https://github.com/pantherale0/ha-samsungehs/issues/68)) ([9b26f3f](https://github.com/pantherale0/ha-samsungehs/commit/9b26f3fdfcbce07fef29d8073acb5f9f44c5f31a))
+
+
+### Bug Fixes
+
+* log in to gh with token before configuring git auth ([#70](https://github.com/pantherale0/ha-samsungehs/issues/70)) ([e0aeb27](https://github.com/pantherale0/ha-samsungehs/commit/e0aeb27dfe90b4f21d01a9a421b1c524de92a317))
+* show remote room sensors as unavailable when none is connected ([#72](https://github.com/pantherale0/ha-samsungehs/issues/72)) ([03a8974](https://github.com/pantherale0/ha-samsungehs/commit/03a8974590215fd9faf9b7b94b3c8dc973536456))
+* update entities only for the messages they use ([#54](https://github.com/pantherale0/ha-samsungehs/issues/54)) ([64ea9f5](https://github.com/pantherale0/ha-samsungehs/commit/64ea9f5672f4dad52a106c6bbef2dd4c4041c8c4))
+* use the native_ temperature members on the water heater ([#58](https://github.com/pantherale0/ha-samsungehs/issues/58)) ([9d38557](https://github.com/pantherale0/ha-samsungehs/commit/9d38557bb59d78b9ca930cdb0df7461b10528d06))
+
 ## [1.3.2](https://github.com/pantherale0/ha-samsungehs/compare/v1.3.1...v1.3.2) (2026-12-02)
 
 
