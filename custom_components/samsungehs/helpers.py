@@ -11,10 +11,14 @@ from pysamsungnasa.protocol.enum import (
     InUseThermostat,
     SamsungEnum,
 )
+from pysamsungnasa.protocol.enum import (
+    InFsv3011EnableDhw as InFsv3011EnableDhwEnum,
+)
 from pysamsungnasa.protocol.factory.messages.indoor import (
     DhwReferenceTemperatureMessage,
     InFsv2091UseThermostat1,
     InFsv2092UseThermostat2,
+    InFsv3011EnableDhw,
     InOperationModeMessage,
     InTargetTemperature,
     InWaterLawOffsetTemperature,
@@ -23,6 +27,24 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
 from pysamsungnasa.protocol.factory.types import BaseMessage
 
 from .const import LOGGER, WRITE_RETRIES, WRITE_VERIFY_DELAY, WRITE_VERIFY_READS
+
+DHW_ENABLED_VALUES = (
+    InFsv3011EnableDhwEnum.YES_THERMO_ON,
+    InFsv3011EnableDhwEnum.YES_THERMO_OFF,
+)
+
+
+def is_dhw_enabled(device: NasaDevice) -> bool | None:
+    """Return the configured DHW state, or None when FSV 3011 is unknown."""
+    attribute = device.attributes.get(InFsv3011EnableDhw.MESSAGE_ID)
+    value = attribute.VALUE if attribute is not None else None
+    if not isinstance(value, InFsv3011EnableDhwEnum):
+        return None
+    if value in DHW_ENABLED_VALUES:
+        return True
+    if value is InFsv3011EnableDhwEnum.NO:
+        return False
+    return None
 
 
 def get_temperature_control_mode(device: NasaDevice) -> str | None:

@@ -49,5 +49,11 @@ class SamsungEhsData:
         elif message_id not in settings:
             settings.append(message_id)
 
+    def register_first_run_message(self, address: str, message_id: int) -> None:
+        """Read a message once when the live coordinator first refreshes."""
+        messages = self.first_run_messages.setdefault(address, [])
+        if message_id not in messages:
+            messages.append(message_id)
+
 
 type SamsungEhsConfigEntry = ConfigEntry[SamsungEhsData]

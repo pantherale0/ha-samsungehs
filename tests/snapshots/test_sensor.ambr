@@ -3092,7 +3092,7 @@
       }),
       1562: dict({
         'name': 'Product Model Name',
-        'value': "{'model_name': 'AE080', 'model_type': 'EHS'}",
+        'value': "{'type_id': 9, 'model_name': 'EHS MONO', 'formatted': 'EHS MONO (type: 0x09)'}",
       }),
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '100000 Available Attributes',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
@@ -4774,7 +4774,7 @@
       }),
       1562: dict({
         'name': 'Product Model Name',
-        'value': "{'model_name': 'AE080', 'model_type': 'EHS'}",
+        'value': "{'type_id': 9, 'model_name': 'EHS MONO', 'formatted': 'EHS MONO (type: 0x09)'}",
       }),
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 Available Attributes',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,

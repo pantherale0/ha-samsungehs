@@ -6,6 +6,7 @@ import pytest
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity_registry import RegistryEntryDisabler
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 from pysamsungnasa.protocol.factory.messages.indoor import In3WayValveMessage
 from pytest_homeassistant.common import (
@@ -61,9 +62,32 @@ async def test_inventory(
         ("room_temperature", "20.5"),
     ],
 )
-async def test_indoor_values(hass: HomeAssistant, key: str, expected: str) -> None:
+async def test_indoor_values(
+    hass: HomeAssistant, report: Report, key: str, expected: str
+) -> None:
     """Literal reported values reach the HA state machine."""
+    report("200000", 0x4097, "02")
+    await hass.async_block_till_done()
     assert hass.states.get(entity_id(hass, "sensor", key)).state == expected
+
+
+@pytest.mark.usefixtures("indoor_reports")
+async def test_dhw_temperature_respects_enable_setting(
+    hass: HomeAssistant, report: Report
+) -> None:
+    """Unknown DHW configuration preserves data; explicit disable hides it."""
+    target = entity_id(hass, "sensor", "dhw_tank_temperature")
+    assert hass.states.get(target).state == "37.4"
+
+    report("200000", 0x4097, "02")
+    await hass.async_block_till_done()
+    assert hass.states.get(target).state == "37.4"
+
+    report("200000", 0x4097, "00")
+    await hass.async_block_till_done()
+    assert hass.states.get(target) is None
+    registry = er.async_get(hass)
+    assert registry.async_get(target).disabled_by is RegistryEntryDisabler.INTEGRATION
 
 
 @pytest.mark.usefixtures("indoor_reports")

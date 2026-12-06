@@ -99,8 +99,8 @@ def nasa_client_factory() -> Callable[[str, list[str]], SamsungNasa]:
         for device in client.devices.values():
             device.attributes.update(
                 {
-                    ProductModelName.MESSAGE_ID: ProductModelName(
-                        value={"model_name": "AE080", "model_type": "EHS"}
+                    ProductModelName.MESSAGE_ID: ProductModelName.parse_payload(
+                        bytes.fromhex("09454853204d4f4e4f00")
                     ),
                     SerialNumber.MESSAGE_ID: SerialNumber(value="TEST-SERIAL"),
                     DbCodeMiComMainMessage.MESSAGE_ID: DbCodeMiComMainMessage(

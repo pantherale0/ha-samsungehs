@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock
 
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -27,7 +28,7 @@ async def test_device_info(hass: HomeAssistant, integration: MockConfigEntry) ->
         device.model_id,
         device.sw_version,
         device.serial_number,
-    ) == ("Samsung", "AE080", "EHS", "1.0", "TEST-SERIAL")
+    ) == ("Samsung", "EHS MONO", "0x09", "1.0", "TEST-SERIAL")
     assert device.config_entry_id == integration.entry_id
     assert device.config_subentry_id == "200000"
     registered = er.async_get(hass).async_get(entity_id(hass, "climate", "heating"))
@@ -45,12 +46,19 @@ async def test_parser_cleanup(
     assert not any(mock_nasa.return_value.parser._packet_listeners.values())
 
 
+@pytest.mark.parametrize(
+    "model",
+    [None, {"type_id": 0, "model_name": "", "formatted": " (type: 0x00)"}],
+)
 async def test_missing_identity(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry, mock_nasa: MagicMock
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_nasa: MagicMock,
+    model: object,
 ) -> None:
-    """Unknown model and sentinel serial values use safe registry defaults."""
+    """Missing or placeholder identity values use safe registry defaults."""
     for device in mock_nasa.return_value.devices.values():
-        device.attributes[ProductModelName.MESSAGE_ID] = ProductModelName(value=None)
+        device.attributes[ProductModelName.MESSAGE_ID] = ProductModelName(value=model)
         device.attributes[SerialNumber.MESSAGE_ID] = SerialNumber(
             value="ffffffffffffffffffffffffffffffff"
         )

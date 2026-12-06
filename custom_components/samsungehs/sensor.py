@@ -16,6 +16,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    Platform,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfEnergy,
@@ -32,6 +33,8 @@ from pysamsungnasa.protocol.enum import (
 from pysamsungnasa.protocol.factory.messages import basic, indoor, outdoor
 
 from .entity import SamsungEhsEntity
+from .entity_lifecycle import FeatureEntityLifecycle
+from .helpers import DHW_ENABLED_VALUES, is_dhw_enabled
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -111,6 +114,8 @@ class SamsungEhsSensorEntityDescription(SensorEntityDescription):
     message: type[BaseMessage] | None = None
     value_fn: Callable[[NasaDevice], Any] | None = None
     enabled_message: type[BaseMessage] | None = None
+    enabled_values: tuple[Any, ...] = (True,)
+    unknown_enabled_value_is_supported: bool = False
     use_settings_coordinator: bool = False
 
 
@@ -478,6 +483,9 @@ INDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         message=indoor.DhwCurrentTemperature,
+        enabled_message=indoor.InFsv3011EnableDhw,
+        enabled_values=DHW_ENABLED_VALUES,
+        unknown_enabled_value_is_supported=True,
     ),
     SamsungEhsSensorEntityDescription(
         key=SamsungEhsSensorKey.COMPRESSOR_DHW_STANDARD_TEMPERATURE,
@@ -488,6 +496,9 @@ INDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
         message=indoor.InFsv5021,
         requires_read=True,
         use_settings_coordinator=True,
+        enabled_message=indoor.InFsv3011EnableDhw,
+        enabled_values=DHW_ENABLED_VALUES,
+        unknown_enabled_value_is_supported=True,
     ),
     SamsungEhsSensorEntityDescription(
         key=SamsungEhsSensorKey.DHW_MIN_OPERATING_TIME,
@@ -495,6 +506,9 @@ INDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
         native_unit_of_measurement="minutes",
         state_class=SensorStateClass.MEASUREMENT,
         message=indoor.InFsv3024,
+        enabled_message=indoor.InFsv3011EnableDhw,
+        enabled_values=DHW_ENABLED_VALUES,
+        unknown_enabled_value_is_supported=True,
     ),
     SamsungEhsSensorEntityDescription(
         key=SamsungEhsSensorKey.DHW_MAX_OPERATING_TIME,
@@ -502,12 +516,15 @@ INDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
         native_unit_of_measurement="minutes",
         state_class=SensorStateClass.MEASUREMENT,
         message=indoor.InFsv3025,
+        enabled_message=indoor.InFsv3011EnableDhw,
+        enabled_values=DHW_ENABLED_VALUES,
+        unknown_enabled_value_is_supported=True,
     ),
 )
 
 
 async def async_setup_entry(
-    hass: HomeAssistant,  # pylint: disable=W0613
+    hass: HomeAssistant,
     entry: SamsungEhsConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
@@ -542,6 +559,11 @@ async def async_setup_entry(
                 config_subentry_id=subentry.subentry_id,
             )
         elif address.class_id == AddressClass.INDOOR:
+            dhw_descriptions = tuple(
+                description
+                for description in INDOOR_ENTITY_DESCRIPTIONS
+                if description.enabled_message is indoor.InFsv3011EnableDhw
+            )
             async_add_entities(
                 [
                     SamsungEhsSensor(
@@ -552,9 +574,36 @@ async def async_setup_entry(
                         entity_description=entity_description,
                     )
                     for entity_description in INDOOR_ENTITY_DESCRIPTIONS
+                    if entity_description.enabled_message
+                    is not indoor.InFsv3011EnableDhw
                 ],
                 config_subentry_id=subentry.subentry_id,
             )
+            if dhw_descriptions:
+                FeatureEntityLifecycle(
+                    hass=hass,
+                    entry=entry,
+                    subentry=subentry,
+                    entity_domain=Platform.SENSOR,
+                    message=indoor.InFsv3011EnableDhw,
+                    entities={
+                        f"{subentry.subentry_id}_{subentry.unique_id}_"
+                        f"{description.key}": (
+                            lambda description=description, subentry=subentry: (
+                                SamsungEhsSensor(
+                                    coordinator=entry.runtime_data.coordinator_for(
+                                        description
+                                    ),
+                                    subentry=subentry,
+                                    entity_description=description,
+                                )
+                            )
+                        )
+                        for description in dhw_descriptions
+                    },
+                    is_enabled=is_dhw_enabled,
+                    async_add_entities=async_add_entities,
+                )
 
 
 class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
@@ -578,7 +627,7 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
         )
         self.entity_description = entity_description
         if entity_description.enabled_message is not None:
-            # Whether a room sensor is fitted rarely changes.
+            # These settings rarely change.
             data = coordinator.config_entry.runtime_data
             data.register_poll(
                 data.settings_coordinator,
@@ -608,7 +657,11 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
         if not super().available:
             return False
         if (enabled_message := self.entity_description.enabled_message) is not None:
-            if self.get_attribute(enabled_message) is not True:
+            enabled_value = self.get_attribute(enabled_message)
+            if enabled_value not in self.entity_description.enabled_values and not (
+                enabled_value is None
+                and self.entity_description.unknown_enabled_value_is_supported
+            ):
                 return False
             value = self.get_attribute(self.entity_description.message)
             if not isinstance(value, (int, float)) or isinstance(value, bool):

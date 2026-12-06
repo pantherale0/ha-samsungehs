@@ -13,18 +13,23 @@ from homeassistant.components.water_heater import (
     WaterHeaterEntityDescription,
     WaterHeaterEntityFeature,
 )
-from homeassistant.const import STATE_OFF, UnitOfTemperature
+from homeassistant.const import STATE_OFF, Platform, UnitOfTemperature
 from pysamsungnasa.helpers import Address
-from pysamsungnasa.protocol.enum import AddressClass, DhwOpMode
+from pysamsungnasa.protocol.enum import (
+    AddressClass,
+    DhwOpMode,
+)
 from pysamsungnasa.protocol.factory.messages.indoor import (
     DhwCurrentTemperature,
     DhwTargetTemperature,
     InDhwOpMode,
     InDhwWaterHeaterPower,
+    InFsv3011EnableDhw,
 )
 
 from .entity import SamsungEhsEntity
-from .helpers import async_write_verified
+from .entity_lifecycle import FeatureEntityLifecycle
+from .helpers import async_write_verified, is_dhw_enabled
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigSubentry
@@ -72,16 +77,27 @@ async def async_setup_entry(
         address = Address.parse(subentry.unique_id)
         if address.class_id != AddressClass.INDOOR:
             continue
-        async_add_entities(
-            [
-                SamsungEhsWaterHeater(
-                    coordinator=entry.runtime_data.coordinator,
-                    entity_description=entity_description,
-                    subentry=subentry,
+        assert subentry.unique_id is not None  # noqa: S101
+        FeatureEntityLifecycle(
+            hass=hass,
+            entry=entry,
+            subentry=subentry,
+            entity_domain=Platform.WATER_HEATER,
+            message=InFsv3011EnableDhw,
+            entities={
+                f"{subentry.subentry_id}_{subentry.unique_id}_{description.key}": (
+                    lambda description=description, subentry=subentry: (
+                        SamsungEhsWaterHeater(
+                            coordinator=entry.runtime_data.coordinator,
+                            entity_description=description,
+                            subentry=subentry,
+                        )
+                    )
                 )
-                for entity_description in ENTITY_DESCRIPTIONS
-            ],
-            config_subentry_id=subentry.subentry_id,
+                for description in ENTITY_DESCRIPTIONS
+            },
+            is_enabled=is_dhw_enabled,
+            async_add_entities=async_add_entities,
         )
 
 
@@ -106,6 +122,18 @@ class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
             subentry=subentry,
         )
         self.entity_description = entity_description
+        data = coordinator.config_entry.runtime_data
+        data.register_poll(
+            data.settings_coordinator,
+            self._device_address,
+            InFsv3011EnableDhw.MESSAGE_ID,
+        )
+        self._add_first_run_message(InFsv3011EnableDhw)
+
+    @property
+    def available(self) -> bool:
+        """A disabled DHW configuration is not an operating water heater."""
+        return super().available and is_dhw_enabled(self._device) is not False
 
     @property
     def supported_features(self) -> int:
@@ -178,3 +206,7 @@ class SamsungEhsWaterHeater(SamsungEhsEntity, WaterHeaterEntity):
         self._add_first_run_message(DhwCurrentTemperature)
         self._add_first_run_message(InDhwOpMode)
         self._add_first_run_message(InDhwWaterHeaterPower)
+        settings = self.coordinator.config_entry.runtime_data.settings_coordinator
+        self.async_on_remove(
+            settings.async_add_listener(self._handle_coordinator_update)
+        )

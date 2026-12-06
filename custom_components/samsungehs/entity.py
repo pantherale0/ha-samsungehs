@@ -76,11 +76,14 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
         """Return the device info."""
         model = self.get_attribute(ProductModelName)
         if model is not None and isinstance(model, dict):
-            model_name = model.get("model_name", "Samsung EHS")
-            model_type = model.get("model_type")
+            model_name = model.get("model_name") or "Samsung EHS"
+            type_id = model.get("type_id")
+            model_id = (
+                f"0x{type_id:02X}" if isinstance(type_id, int) and type_id > 0 else None
+            )
         else:
             model_name = "Samsung EHS"
-            model_type = None
+            model_id = None
         serial_number = self.get_attribute(SerialNumber)
         if serial_number is None or serial_number == "ffffffffffffffffffffffffffffffff":
             serial_number = None
@@ -99,7 +102,7 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
             manufacturer="Samsung",
             name=self._device_address,
             model=model_name,
-            model_id=model_type,
+            model_id=model_id,
             sw_version=dbcode,
             serial_number=serial_number,
         )
@@ -150,9 +153,9 @@ class SamsungEhsEntity(CoordinatorEntity[SamsungEhsDataUpdateCoordinator]):
     def _add_first_run_message(self, message: type[BaseMessage]) -> None:
         """Add a message to be read on first run."""
         if self._device_address is not None and message.MESSAGE_ID is not None:
-            self.coordinator.config_entry.runtime_data.first_run_messages.setdefault(
-                self._device_address, []
-            ).append(message.MESSAGE_ID)
+            self.coordinator.config_entry.runtime_data.register_first_run_message(
+                self._device_address, message.MESSAGE_ID
+            )
 
     def _subscribe_packet(self, message_id: int, handler: Callable[..., None]) -> None:
         """Subscribe to a parser message for this entity's lifetime."""

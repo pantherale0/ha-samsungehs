@@ -4,11 +4,12 @@ from unittest.mock import MagicMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.samsungehs import async_unload_entry
 
-from . import entity_id
+from . import DOMAIN, entity_id
 
 
 async def test_setup(
@@ -57,15 +58,26 @@ async def test_retry(
     assert mock_config_entry.state is ConfigEntryState.LOADED
 
 
-async def test_metadata_failure(
+async def test_metadata_timeout(
     hass: HomeAssistant, mock_config_entry: MockConfigEntry, mock_nasa: MagicMock
 ) -> None:
-    """A failure while reading device identity follows the setup retry path."""
-    mock_nasa.return_value.devices["200000"].get_attribute.side_effect = TimeoutError
+    """A missing identity response leaves the device unknown but still usable."""
+    device = mock_nasa.return_value.devices["200000"]
+    device.attributes.clear()
+    device.get_attribute.side_effect = TimeoutError
     mock_config_entry.add_to_hass(hass)
-    assert not await hass.config_entries.async_setup(mock_config_entry.entry_id)
-    assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY
-    mock_nasa.return_value.stop.assert_awaited_once()
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+    assert device.get_attribute.await_count == 1
+    assert hass.states.get(entity_id(hass, "climate", "heating")) is not None
+    registered_device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, "200000_200000"), "connection"
+    )
+    assert registered_device is not None
+    assert registered_device.model == "Samsung EHS"
+    assert registered_device.model_id is None
+    mock_nasa.return_value.stop.assert_not_awaited()
 
 
 async def test_migration(hass: HomeAssistant, mock_nasa: MagicMock) -> None:

@@ -4,6 +4,8 @@ from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity_registry import RegistryEntryDisabler
 from pysamsungnasa.protocol.enum import DhwOpMode
 from pysamsungnasa.protocol.factory.messages.indoor import (
     DhwTargetTemperature,
@@ -27,6 +29,29 @@ async def test_readings(hass: HomeAssistant) -> None:
     assert state.attributes["current_temperature"] == 37.4
     assert state.attributes["temperature"] == 50.0
     assert state.state == "eco"
+
+
+@pytest.mark.parametrize("enabled_value", ["01", "02"])
+async def test_enabled_dhw_can_be_off(
+    hass: HomeAssistant, report: Report, enabled_value: str
+) -> None:
+    """An enabled DHW feature with power off is off, not unavailable."""
+    report("200000", 0x4097, enabled_value)
+    report("200000", 0x4065, "00")
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id(hass, "water_heater", "dhw")).state == "off"
+
+
+async def test_disabled_dhw_disables_registered_entity(
+    hass: HomeAssistant, report: Report
+) -> None:
+    """An explicit FSV 3011 disabled value disables its existing entity."""
+    report("200000", 0x4097, "00")
+    await hass.async_block_till_done()
+    water_heater_id = entity_id(hass, "water_heater", "dhw")
+    assert hass.states.get(water_heater_id) is None
+    registry_entry = er.async_get(hass).async_get(water_heater_id)
+    assert registry_entry.disabled_by is RegistryEntryDisabler.INTEGRATION
 
 
 async def test_temperature(hass: HomeAssistant, mock_nasa: MagicMock) -> None:

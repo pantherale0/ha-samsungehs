@@ -101,15 +101,24 @@ async def async_setup_entry(
         for subentry in entry.subentries.values():
             if not subentry.unique_id:
                 continue
-            await client.devices[subentry.unique_id].get_attribute(
-                ProductModelName, requires_read=True
-            )
-            await client.devices[subentry.unique_id].get_attribute(
-                SerialNumber, requires_read=True
-            )
-            await client.devices[subentry.unique_id].get_attribute(
-                DbCodeMiComMainMessage, requires_read=True
-            )
+            device = client.devices[subentry.unique_id]
+            for attribute in (
+                ProductModelName,
+                SerialNumber,
+                DbCodeMiComMainMessage,
+            ):
+                try:
+                    await device.get_attribute(attribute, requires_read=True)
+                except TimeoutError:
+                    # Identity is useful metadata, not a requirement for setup.
+                    # Stop probing this address after the first missed reply.
+                    LOGGER.debug(
+                        "Timed out reading %s from NASA device %s; continuing with "
+                        "available metadata",
+                        attribute.MESSAGE_NAME,
+                        device.address,
+                    )
+                    break
     except Exception as ex:
         await client.stop()
         raise ConfigEntryNotReady from ex
