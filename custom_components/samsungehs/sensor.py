@@ -625,16 +625,6 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
         return None
 
     @property
-    def _reports_no_reading(self) -> bool:
-        """Return True if the unit sent its "no reading" payload."""
-        payload = self.entity_description.no_reading_payload
-        message = self.entity_description.message
-        if payload is None or message is None:
-            return False
-        attribute = self._device.attributes.get(message.MESSAGE_ID)
-        return attribute is not None and payload == attribute.RAW_PAYLOAD
-
-    @property
     def available(self) -> bool:
         """Return if the sensor is available."""
         if not super().available:
@@ -642,11 +632,14 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
         if (enabled_message := self.entity_description.enabled_message) is not None:
             if self.get_attribute(enabled_message) is not True:
                 return False
-            value = self.get_attribute(self.entity_description.message)
+            message = self.entity_description.message
+            value = self.get_attribute(message)
+            attribute = self._device.attributes.get(message.MESSAGE_ID)
+            raw = getattr(attribute, "RAW_PAYLOAD", None)
             if (
                 not isinstance(value, (int, float))
                 or isinstance(value, bool)
-                or self._reports_no_reading
+                or raw == self.entity_description.no_reading_payload
             ):
                 return False
         if (
