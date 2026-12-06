@@ -112,6 +112,9 @@ class SamsungEhsSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[NasaDevice], Any] | None = None
     enabled_message: type[BaseMessage] | None = None
     use_settings_coordinator: bool = False
+    # Raw payload the unit sends when no reading is available (e.g. no sensor
+    # connected). Only for sensors where that payload can't be a real value.
+    no_reading_payload: bytes | None = None
     # Other messages value_fn reads, besides message.
     messages: tuple[type[BaseMessage], ...] = ()
 
@@ -399,6 +402,8 @@ INDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         message=indoor.InRoomTempZone1Message,
         enabled_message=indoor.InRoomTempSensorMessage,
+        # 0xFFFF (-0.1 °C) means no remote room sensor is connected.
+        no_reading_payload=b"\xff\xff",
         requires_read=True,
     ),
     SamsungEhsSensorEntityDescription(
@@ -409,6 +414,8 @@ INDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         message=indoor.InRoomTempZone2Message,
         enabled_message=indoor.InRoomTempSensorZone2Message,
+        # 0xFFFF (-0.1 °C) means no remote room sensor is connected.
+        no_reading_payload=b"\xff\xff",
         requires_read=True,
     ),
     SamsungEhsSensorEntityDescription(
@@ -625,8 +632,15 @@ class SamsungEhsSensor(SamsungEhsEntity, SensorEntity):
         if (enabled_message := self.entity_description.enabled_message) is not None:
             if self.get_attribute(enabled_message) is not True:
                 return False
-            value = self.get_attribute(self.entity_description.message)
-            if not isinstance(value, (int, float)) or isinstance(value, bool):
+            message = self.entity_description.message
+            value = self.get_attribute(message)
+            attribute = self._device.attributes.get(message.MESSAGE_ID)
+            raw = getattr(attribute, "RAW_PAYLOAD", None)
+            if (
+                not isinstance(value, (int, float))
+                or isinstance(value, bool)
+                or raw == self.entity_description.no_reading_payload
+            ):
                 return False
         if (
             self.entity_description.value_fn is None
