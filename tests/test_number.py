@@ -21,6 +21,8 @@ pytestmark = [pytest.mark.usefixtures("integration"), pytest.mark.platforms("num
         ("fsv2031_water_out_temp_wl2_heating_max", 16984, "01f4", 50.0),
         ("fsv2032_water_out_temp_wl2_heating_min", 16985, "015e", 35.0),
         ("fsv3083_bsh_capacity", 17135, "0003", 3.0),
+        ("fsv1061_lwt_hysteresis_heating", 17182, "0028", 4.0),
+        ("fsv1063_roomstat_hysteresis_heating", 17184, "0000", 0.0),
     ],
 )
 async def test_fsv(

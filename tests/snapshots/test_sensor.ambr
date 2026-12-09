@@ -1216,6 +1216,126 @@
     'state': 'unavailable',
   })
 # ---
+# name: test_inventory[number][number.200000_fsv1061_lwt_hysteresis_heating-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 4.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv1061_lwt_hysteresis_heating',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV1061 LWT Hysteresis Heating',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV1061 LWT Hysteresis Heating',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV1061_LWT_HYSTERESIS_HEATING: 'fsv1061_lwt_hysteresis_heating'>,
+    'unique_id': '200000_200000_fsv1061_lwt_hysteresis_heating',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv1061_lwt_hysteresis_heating-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV1061 LWT Hysteresis Heating',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 4.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.5,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv1061_lwt_hysteresis_heating',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv1063_roomstat_hysteresis_heating-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 7.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv1063_roomstat_hysteresis_heating',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV1063 Roomstat Hysteresis Heating',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV1063 Roomstat Hysteresis Heating',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV1063_ROOMSTAT_HYSTERESIS_HEATING: 'fsv1063_roomstat_hysteresis_heating'>,
+    'unique_id': '200000_200000_fsv1063_roomstat_hysteresis_heating',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv1063_roomstat_hysteresis_heating-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV1063 Roomstat Hysteresis Heating',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 7.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.5,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv1063_roomstat_hysteresis_heating',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_inventory[number][number.200000_fsv2011_outdoor_temp_heating_max-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([

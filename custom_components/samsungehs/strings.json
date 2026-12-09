@@ -358,6 +358,12 @@
             "dhw_max_operation_time": {
                 "name": "DHW Max Operation Time"
             },
+            "fsv1061_lwt_hysteresis_heating": {
+                "name": "FSV1061 LWT Hysteresis Heating"
+            },
+            "fsv1063_roomstat_hysteresis_heating": {
+                "name": "FSV1063 Roomstat Hysteresis Heating"
+            },
             "fsv2011_outdoor_temp_heating_max": {
                 "name": "FSV2011 Outdoor Temp Heating Max"
             },
