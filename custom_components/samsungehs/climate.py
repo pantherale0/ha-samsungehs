@@ -242,6 +242,9 @@ class SamsungEhsClimate(SamsungEhsEntity, ClimateEntity):
     @property
     def max_temp(self) -> float | None:
         """Return the maximum temperature."""
+        # In water law offset mode the target is a shift of -5 to +5 on the curve.
+        if get_temperature_control_mode(self._device) == "water_law_offset":
+            return 5.0
         return 50.0
 
     async def async_set_temperature(self, **kwargs: Any) -> None:

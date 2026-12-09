@@ -4,6 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from pysamsungnasa.protocol.enum import InOperationMode, InOperationPower
 from pysamsungnasa.protocol.factory.messages import MESSAGE_PARSERS, indoor
 from pysamsungnasa.protocol.factory.messages.outdoor import (
@@ -27,13 +28,14 @@ pytestmark = [
         "current",
         "target",
         "message_id",
+        "setpoint",
     ),
     [
-        ("00", "00", "04", "00", 20.5, 21.0, 0x4201),
-        ("00", "00", "01", "01", 33.5, 30.0, 0x4247),
-        ("01", "00", "04", "00", 33.5, 2.0, 0x4248),
-        ("00", "01", "01", "01", 33.5, 2.0, 0x4248),
-        ("00", "00", "00", "00", 33.5, 2.0, 0x4248),
+        ("00", "00", "04", "00", 20.5, 21.0, 0x4201, 22.0),
+        ("00", "00", "01", "01", 33.5, 30.0, 0x4247, 22.0),
+        ("01", "00", "04", "00", 33.5, 2.0, 0x4248, 3.0),
+        ("00", "01", "01", "01", 33.5, 2.0, 0x4248, 3.0),
+        ("00", "00", "00", "00", 33.5, 2.0, 0x4248, 3.0),
     ],
 )
 async def test_control_source(
@@ -47,6 +49,7 @@ async def test_control_source(
     current: float,
     target: float,
     message_id: int,
+    setpoint: float,
 ) -> None:
     """Literal precedence cases choose both displayed values and command IDs."""
     for message, payload in [
@@ -64,13 +67,13 @@ async def test_control_source(
     await hass.services.async_call(
         "climate",
         "set_temperature",
-        {"entity_id": climate, "temperature": 22.0},
+        {"entity_id": climate, "temperature": setpoint},
         blocking=True,
     )
     write = mock_nasa.return_value.devices["200000"].write_attributes_confirmed
     values = write.await_args.args[0]
     assert [(msg.MESSAGE_ID, value) for msg, value in values.items()] == [
-        (message_id, 22.0)
+        (message_id, setpoint)
     ]
     assert write.await_args.kwargs == VERIFIED_WRITE
 
@@ -360,3 +363,47 @@ async def test_state_unknown_until_read(
     assert state.state == expected_state
     if expected_state == "unknown":
         assert state.attributes.get("hvac_action") is None
+
+
+@pytest.mark.parametrize(
+    ("mode", "reference", "minimum", "maximum"),
+    [
+        # Water law (auto) mode sets an offset on the curve, not a temperature.
+        ("00", "00", -5.0, 5.0),
+        ("04", "00", -5.0, 50.0),
+        ("04", "01", -5.0, 50.0),
+    ],
+)
+async def test_temperature_limits(
+    *,
+    hass: HomeAssistant,
+    report: Report,
+    mode: str,
+    reference: str,
+    minimum: float,
+    maximum: float,
+) -> None:
+    """The limits follow what the target temperature currently means."""
+    report("200000", 0x4001, mode)
+    report("200000", 0x406F, reference)
+    await hass.async_block_till_done()
+    state = hass.states.get(entity_id(hass, "climate", "heating"))
+    assert state.attributes["min_temp"] == minimum
+    assert state.attributes["max_temp"] == maximum
+
+
+async def test_water_law_offset_out_of_range(
+    hass: HomeAssistant, mock_nasa: MagicMock, report: Report
+) -> None:
+    """An offset the unit cannot apply is rejected instead of sent."""
+    report("200000", 0x4001, "00")
+    await hass.async_block_till_done()
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            "climate",
+            "set_temperature",
+            {"entity_id": entity_id(hass, "climate", "heating"), "temperature": 22.0},
+            blocking=True,
+        )
+    device = mock_nasa.return_value.devices["200000"]
+    device.write_attributes_confirmed.assert_not_awaited()
