@@ -61,6 +61,7 @@ SWITCHES: tuple[SamsungEHSSwitchEntityDescription, ...] = (
         key=SamsungEHSSwitchKey.OUTING_MODE,
         translation_key=SamsungEHSSwitchKey.OUTING_MODE,
         message=InOutingModeMessage,
+        requires_read=True,
     ),
     # EHS Quiet Mode is silence (0x4046), not indoor AC quiet (0x406E).
     SamsungEHSSwitchEntityDescription(
@@ -83,6 +84,7 @@ SWITCHES: tuple[SamsungEHSSwitchEntityDescription, ...] = (
         key=SamsungEHSSwitchKey.DHW_DISINFECTION,
         translation_key=SamsungEHSSwitchKey.DHW_DISINFECTION,
         message=InFsv3041,
+        requires_read=True,
     ),
 )
 
