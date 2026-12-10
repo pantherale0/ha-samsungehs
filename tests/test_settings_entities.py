@@ -21,6 +21,9 @@ from pytest_homeassistant.common import (
     async_fire_time_changed,
 )
 
+from custom_components.samsungehs.select import SELECTS
+from custom_components.samsungehs.switch import SWITCHES
+
 from . import Report, entity_id
 
 OUTING = InOutingModeMessage.MESSAGE_ID
@@ -58,6 +61,22 @@ async def test_poll_lists(integration: MockConfigEntry) -> None:
     assert QUIET not in settings
     assert len(settings) == len(set(settings))
     assert not set(live) & set(settings)
+
+
+async def test_every_select_and_switch_setting_is_polled(
+    integration: MockConfigEntry,
+) -> None:
+    """A change made at the wired controller must show up without a restart."""
+    runtime = integration.runtime_data
+    polled = set(runtime.coordinator.messages_to_read["200000"]) | set(
+        runtime.settings_coordinator.messages_to_read["200000"]
+    )
+    missing = [
+        description.key
+        for description in (*SELECTS, *SWITCHES)
+        if description.message.MESSAGE_ID not in polled
+    ]
+    assert not missing
 
 
 async def test_live_registration_wins(integration: MockConfigEntry) -> None:
