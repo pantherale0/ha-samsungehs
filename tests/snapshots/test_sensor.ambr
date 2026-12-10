@@ -407,6 +407,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_inventory[binary_sensor][binary_sensor.200000_hot_water_heating-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.200000_hot_water_heating',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Hot water heating',
+    'options': dict({
+    }),
+    'original_device_class': <BinarySensorDeviceClass.RUNNING: 'running'>,
+    'original_icon': None,
+    'original_name': 'Hot water heating',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEhsBinarySensorKey.DHW_HEATING: 'dhw_heating'>,
+    'unique_id': '200000_200000_dhw_heating',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_inventory[binary_sensor][binary_sensor.200000_hot_water_heating-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'running',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 Hot water heating',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.200000_hot_water_heating',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_inventory[binary_sensor][binary_sensor.200000_thermo_on-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
