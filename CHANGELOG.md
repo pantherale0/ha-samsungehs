@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.0](https://github.com/pantherale0/ha-samsungehs/compare/v1.4.0...v1.5.0) (2026-12-10)
+
+
+### Features
+
+* add a "Hot water heating" binary sensor ([#77](https://github.com/pantherale0/ha-samsungehs/issues/77)) ([28846d8](https://github.com/pantherale0/ha-samsungehs/commit/28846d85cea63d9d725a7d98805500a0edaa3362))
+* expose FSV 1061 and 1063 (heating hysteresis) as number entities ([#74](https://github.com/pantherale0/ha-samsungehs/issues/74)) ([6791c99](https://github.com/pantherale0/ha-samsungehs/commit/6791c99d9af5be55e97a3099df29625650eaeef9))
+
+
+### Bug Fixes
+
+* limit the climate target to +5 °C in water law offset mode ([#75](https://github.com/pantherale0/ha-samsungehs/issues/75)) ([3c6dcfb](https://github.com/pantherale0/ha-samsungehs/commit/3c6dcfb913d85e4d7efa51d25d81f89e3ee96b5b))
+* poll the select and switch settings that were only read at start-up ([#78](https://github.com/pantherale0/ha-samsungehs/issues/78)) ([1f1d2c4](https://github.com/pantherale0/ha-samsungehs/commit/1f1d2c482d6ea17d95395a628777ae12a5161843))
+
 ## [1.4.0](https://github.com/pantherale0/ha-samsungehs/compare/v1.3.2...v1.4.0) (2026-12-06)
 
 
