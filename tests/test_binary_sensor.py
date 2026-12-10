@@ -4,10 +4,11 @@ from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import async_get_platforms
 from pysamsungnasa.protocol.factory.messages import MESSAGE_PARSERS
 from pytest_homeassistant.common import MockConfigEntry
 
-from . import Report, entity_id
+from . import DOMAIN, Report, entity_id
 
 pytestmark = pytest.mark.platforms("binary_sensor")
 
@@ -127,3 +128,23 @@ async def test_dhw_heating_updates_on_compressor_report(
     await hass.async_block_till_done()
     assert hass.states.get(sensor).state == "on"
     assert hass.states.get(sensor).name == "200000 Hot water heating"
+
+
+@pytest.mark.usefixtures("integration")
+async def test_dhw_heating_unknown_while_disconnected(
+    hass: HomeAssistant, mock_nasa: MagicMock, report: Report
+) -> None:
+    """A lost connection discards the last reports rather than reusing them."""
+    report("200000", 0x4065, "01")
+    report("200000", 0x4067, "01")
+    _compressor_report(mock_nasa, "01")
+    await hass.async_block_till_done()
+    sensor = entity_id(hass, "binary_sensor", "dhw_heating")
+    (platform,) = async_get_platforms(hass, DOMAIN)
+    entity = platform.entities[sensor]
+    assert entity.is_on is True
+
+    mock_nasa.return_value.client._is_connected = False
+
+    # Home Assistant does not ask unavailable entities for a state.
+    assert entity.is_on is None
