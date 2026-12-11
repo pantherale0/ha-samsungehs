@@ -91,6 +91,27 @@ def get_dict_value(
     return value.get(key, default)
 
 
+# FSV #5021 (0x427C) is a whole number of degrees (0-40 C). Some indoor units
+# (seen on an EHS C-Kit) send and expect it in the high byte of the 2-byte
+# payload, e.g. 5 C as 0x0500, which reads as 128.0 with the 0.1 C scaling.
+_FSV5021_MAX = 40
+
+
+def decode_fsv5021(value: Any) -> Any:
+    """Return FSV #5021 in degrees, undoing the high-byte encoding if present."""
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return value
+    raw = round(value * 10)
+    if value > _FSV5021_MAX and raw >= 256 and raw % 256 == 0:  # noqa: PLR2004
+        return float(raw // 256)
+    return float(value)
+
+
+def fsv5021_is_high_byte(value: Any) -> bool:
+    """Return True if the unit reported FSV #5021 in the high-byte form."""
+    return decode_fsv5021(value) != value and isinstance(value, (int, float))
+
+
 def convert_enum_to_select_options(enum_class: type[SamsungEnum]) -> list[str]:
     """Convert a SamsungEnum class to a list of select options."""
     return [member.name.lower() for member in enum_class]

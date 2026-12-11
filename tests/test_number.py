@@ -23,6 +23,8 @@ pytestmark = [pytest.mark.usefixtures("integration"), pytest.mark.platforms("num
         ("fsv3083_bsh_capacity", 17135, "0003", 3.0),
         ("fsv1061_lwt_hysteresis_heating", 17182, "0028", 4.0),
         ("fsv1063_roomstat_hysteresis_heating", 17184, "0000", 0.0),
+        ("fsv1051_dhw_tank_max_set_point", 0x4252, "0208", 52.0),
+        ("fsv3021_dhw_heat_pump_max_temp", 0x4260, "0208", 52.0),
     ],
 )
 async def test_fsv(
@@ -108,3 +110,35 @@ async def test_null_number(hass: HomeAssistant, report: Report) -> None:
         ).state
         == "unknown"
     )
+
+
+@pytest.mark.parametrize(
+    ("payload", "shown", "written"),
+    [
+        # Standard 0.1 C scaling.
+        ("0032", "5.0", 6.0),
+        # High-byte form (5 C sent as 0x0500, read as 128.0 C): written back
+        # in the same form (6 C -> 0x0600 after the library's / 0.1 encoding).
+        ("0500", "5.0", (6 * 256 + 0.5) * 0.1),
+    ],
+)
+async def test_fsv5021_encodings(
+    hass: HomeAssistant,
+    mock_nasa: MagicMock,
+    report: Report,
+    payload: str,
+    shown: str,
+    written: float,
+) -> None:
+    """FSV 5021 reads as whole degrees and writes back in the unit's own form."""
+    report("200000", 0x427C, payload)
+    await hass.async_block_till_done()
+    target = entity_id(hass, "number", "fsv5021_dhw_saving_temp_offset")
+    assert hass.states.get(target).state == shown
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": target, "value": 6}, blocking=True
+    )
+    call = mock_nasa.return_value.devices["200000"].write_attribute.await_args
+    assert call.args[0].MESSAGE_ID == 0x427C
+    assert call.kwargs["value"] == pytest.approx(written)
+    assert int(call.kwargs["value"] / 0.1) == (0x0600 if payload == "0500" else 60)

@@ -263,6 +263,54 @@
             },
             "zone_2_external_room_temperature": {
                 "name": "Zone 2 external room temperature"
+            },
+            "fsv3022_dhw_hp_stop_temp_diff": {
+                "name": "FSV 3022 DHW heat pump stop temp difference"
+            },
+            "fsv3023_dhw_hp_start_temp_diff": {
+                "name": "FSV 3023 DHW heat pump restart temp difference"
+            },
+            "fsv4011_heat_dhw_priority": {
+                "name": "FSV 4011 Heat/DHW priority"
+            },
+            "fsv4012_outdoor_temp_priority": {
+                "name": "FSV 4012 Outdoor temp for priority"
+            },
+            "fsv4021_backup_heater_application": {
+                "name": "FSV 4021 Backup heater application"
+            },
+            "fsv4022_buh_bsh_priority": {
+                "name": "FSV 4022 BUH/BSH priority"
+            },
+            "fsv4023_cold_weather_compensation": {
+                "name": "FSV 4023 Cold weather compensation"
+            },
+            "fsv4024_backup_heater_threshold_temp": {
+                "name": "FSV 4024 Backup heater threshold temp"
+            },
+            "fsv4025_defrost_backup_temp": {
+                "name": "FSV 4025 Defrost backup temp"
+            },
+            "fsv4041_mixing_valve_application": {
+                "name": "FSV 4041 Mixing valve application"
+            },
+            "fsv4042_target_delta_t_heating": {
+                "name": "FSV 4042 Target delta-T heating"
+            },
+            "fsv4043_target_delta_t_cooling": {
+                "name": "FSV 4043 Target delta-T cooling"
+            },
+            "fsv4044_mixing_valve_control_factor": {
+                "name": "FSV 4044 Mixing valve control factor"
+            },
+            "fsv4045_mixing_valve_control_interval": {
+                "name": "FSV 4045 Mixing valve control interval"
+            },
+            "fsv4046_mixing_valve_running_time": {
+                "name": "FSV 4046 Mixing valve running time"
+            },
+            "fsv4061_zone_control_application": {
+                "name": "FSV 4061 Zone control application"
             }
         },
         "binary_sensor": {
@@ -438,6 +486,12 @@
             },
             "fsv5093_smart_grid_dhw_temp_shift": {
                 "name": "Smart Grid DHW Temp Shift"
+            },
+            "fsv1051_dhw_tank_max_set_point": {
+                "name": "FSV 1051 DHW tank max set point"
+            },
+            "fsv3021_dhw_heat_pump_max_temp": {
+                "name": "FSV 3021 DHW heat pump max temp"
             }
         },
         "select": {

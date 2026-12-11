@@ -19,6 +19,7 @@ from pysamsungnasa.protocol.enum import (
     DataType,
 )
 from pysamsungnasa.protocol.factory.messages.indoor import (
+    InFsv1051Message,
     InFsv1061Message,
     InFsv1063Message,
     InFsv2011OutdoorTempHeatingMax,
@@ -27,6 +28,7 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
     InFsv2022WaterOutTempWL1HeatingMin,
     InFsv2031WaterOutTempWL2HeatingMax,
     InFsv2032WaterOutTempWL2HeatingMin,
+    InFsv3021,
     InFsv3025,
     InFsv3043,
     InFsv3044,
@@ -55,7 +57,7 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
 )
 
 from .entity import SamsungEhsEntity
-from .helpers import get_dict_value
+from .helpers import decode_fsv5021, fsv5021_is_high_byte, get_dict_value
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
@@ -81,6 +83,8 @@ class SamsungEHSNumberKey(StrEnum):
     DHW_DISINFECTION_DURATION_MINUTES = "dhw_disinfection_duration_minutes"
     DHW_DISINFECTION_MAX_HOURS = "dhw_disinfection_max_hours"
     DHW_MAX_OPERATION_TIME = "dhw_max_operation_time"
+    FSV1051_DHW_TANK_MAX_SET_POINT = "fsv1051_dhw_tank_max_set_point"
+    FSV3021_DHW_HEAT_PUMP_MAX_TEMP = "fsv3021_dhw_heat_pump_max_temp"
     INVERTER_PUMP_TARGET_DELTA_T = "inverter_pump_target_delta_t"
     FSV2011_OUTDOOR_TEMP_HEATING_MAX = "fsv2011_outdoor_temp_heating_max"
     FSV2012_OUTDOOR_TEMP_HEATING_MIN = "fsv2012_outdoor_temp_heating_min"
@@ -133,6 +137,16 @@ class SamsungEHSNumberEntityDescription(NumberEntityDescription):
     use_settings_coordinator: bool = True
     # Other messages available_fn or value_fn read, besides message.
     messages: tuple[type[BaseMessage], ...] = ()
+
+
+def _fsv5021_write_value(device: NasaDevice, value: float) -> float:
+    """Encode FSV #5021 the way the unit reports it (high byte if it does)."""
+    degrees = round(value)
+    attribute = device.attributes.get(InFsv5021.MESSAGE_ID)
+    if attribute is not None and fsv5021_is_high_byte(attribute.VALUE):
+        # The library sends int(value / 0.1); +0.5 avoids float truncation.
+        return (degrees * 256 + 0.5) * 0.1
+    return float(degrees)
 
 
 NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
@@ -251,6 +265,30 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         native_max_value=95.0,
         native_unit_of_measurement=UnitOfTime.MINUTES,
     ),
+    # FSV #1051: upper limit for the hot-water set point. The water heater
+    # target is clamped to this value by the controller.
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV1051_DHW_TANK_MAX_SET_POINT,
+        message=InFsv1051Message,
+        translation_key=SamsungEHSNumberKey.FSV1051_DHW_TANK_MAX_SET_POINT,
+        requires_read=True,
+        native_step=1.0,
+        native_min_value=50.0,
+        native_max_value=70.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    # FSV #3021: highest water temperature the heat pump makes for hot water
+    # (THP MAX). Above it the booster heater takes over.
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV3021_DHW_HEAT_PUMP_MAX_TEMP,
+        message=InFsv3021,
+        translation_key=SamsungEHSNumberKey.FSV3021_DHW_HEAT_PUMP_MAX_TEMP,
+        requires_read=True,
+        native_step=1.0,
+        native_min_value=45.0,
+        native_max_value=55.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
     # FSV #1061: heating restarts when the leaving water falls this far below its target
     # (the controller only reports it on request, hence requires_read).
     SamsungEHSNumberEntityDescription(
@@ -349,8 +387,9 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         message=InFsv4013,
         translation_key=SamsungEHSNumberKey.FSV4013_HEAT_OFF_TEMP,
         requires_read=True,
-        native_step=0.1,
-        native_min_value=10.0,
+        # Installation manual: 14-35 C in 1 C steps.
+        native_step=1.0,
+        native_min_value=14.0,
         native_max_value=35.0,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
     ),
@@ -463,6 +502,16 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         key=SamsungEHSNumberKey.FSV5021_DHW_SAVING_TEMP_OFFSET,
         message=InFsv5021,
         translation_key=SamsungEHSNumberKey.FSV5021_DHW_SAVING_TEMP_OFFSET,
+        value_fn=lambda device: (
+            decode_fsv5021(device.attributes[InFsv5021.MESSAGE_ID].VALUE)
+            if InFsv5021.MESSAGE_ID in device.attributes
+            else None
+        ),
+        write_fn=lambda device, value: device.write_attribute(
+            InFsv5021,
+            value=_fsv5021_write_value(device, value),
+            mode=DataType.REQUEST,
+        ),
         requires_read=True,
         native_step=1.0,
         native_min_value=0.0,
