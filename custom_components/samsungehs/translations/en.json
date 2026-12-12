@@ -263,54 +263,6 @@
             },
             "zone_2_external_room_temperature": {
                 "name": "Zone 2 external room temperature"
-            },
-            "fsv3022_dhw_hp_stop_temp_diff": {
-                "name": "FSV 3022 DHW heat pump stop temp difference"
-            },
-            "fsv3023_dhw_hp_start_temp_diff": {
-                "name": "FSV 3023 DHW heat pump restart temp difference"
-            },
-            "fsv4011_heat_dhw_priority": {
-                "name": "FSV 4011 Heat/DHW priority"
-            },
-            "fsv4012_outdoor_temp_priority": {
-                "name": "FSV 4012 Outdoor temp for priority"
-            },
-            "fsv4021_backup_heater_application": {
-                "name": "FSV 4021 Backup heater application"
-            },
-            "fsv4022_buh_bsh_priority": {
-                "name": "FSV 4022 BUH/BSH priority"
-            },
-            "fsv4023_cold_weather_compensation": {
-                "name": "FSV 4023 Cold weather compensation"
-            },
-            "fsv4024_backup_heater_threshold_temp": {
-                "name": "FSV 4024 Backup heater threshold temp"
-            },
-            "fsv4025_defrost_backup_temp": {
-                "name": "FSV 4025 Defrost backup temp"
-            },
-            "fsv4041_mixing_valve_application": {
-                "name": "FSV 4041 Mixing valve application"
-            },
-            "fsv4042_target_delta_t_heating": {
-                "name": "FSV 4042 Target delta-T heating"
-            },
-            "fsv4043_target_delta_t_cooling": {
-                "name": "FSV 4043 Target delta-T cooling"
-            },
-            "fsv4044_mixing_valve_control_factor": {
-                "name": "FSV 4044 Mixing valve control factor"
-            },
-            "fsv4045_mixing_valve_control_interval": {
-                "name": "FSV 4045 Mixing valve control interval"
-            },
-            "fsv4046_mixing_valve_running_time": {
-                "name": "FSV 4046 Mixing valve running time"
-            },
-            "fsv4061_zone_control_application": {
-                "name": "FSV 4061 Zone control application"
             }
         },
         "binary_sensor": {
@@ -388,6 +340,12 @@
             },
             "dhw_disinfection": {
                 "name": "DHW Disinfection Cycle"
+            },
+            "fsv4023_cold_weather_compensation": {
+                "name": "FSV4023 Cold Weather Compensation"
+            },
+            "fsv4061_zone_control_application": {
+                "name": "FSV4061 Zone Control Application"
             }
         },
         "number": {
@@ -488,10 +446,40 @@
                 "name": "Smart Grid DHW Temp Shift"
             },
             "fsv1051_dhw_tank_max_set_point": {
-                "name": "FSV 1051 DHW tank max set point"
+                "name": "FSV1051 DHW Tank Max Set Point"
             },
             "fsv3021_dhw_heat_pump_max_temp": {
-                "name": "FSV 3021 DHW heat pump max temp"
+                "name": "FSV3021 DHW Heat Pump Max Temp"
+            },
+            "fsv3022_dhw_hp_stop_temp_diff": {
+                "name": "FSV3022 DHW Heat Pump Stop Temp Difference"
+            },
+            "fsv3023_dhw_hp_start_temp_diff": {
+                "name": "FSV3023 DHW Heat Pump Restart Temp Difference"
+            },
+            "fsv4012_outdoor_temp_priority": {
+                "name": "FSV4012 Outdoor Temp for Priority"
+            },
+            "fsv4024_backup_heater_threshold_temp": {
+                "name": "FSV4024 Backup Heater Threshold Temp"
+            },
+            "fsv4025_defrost_backup_temp": {
+                "name": "FSV4025 Defrost Backup Temp"
+            },
+            "fsv4042_target_delta_t_heating": {
+                "name": "FSV4042 Mixing Valve Target Delta-T Heating"
+            },
+            "fsv4043_target_delta_t_cooling": {
+                "name": "FSV4043 Mixing Valve Target Delta-T Cooling"
+            },
+            "fsv4044_mixing_valve_control_factor": {
+                "name": "FSV4044 Mixing Valve Control Factor"
+            },
+            "fsv4045_mixing_valve_control_interval": {
+                "name": "FSV4045 Mixing Valve Control Interval"
+            },
+            "fsv4046_mixing_valve_running_time": {
+                "name": "FSV4046 Mixing Valve Running Time (x10 s)"
             }
         },
         "select": {
@@ -565,6 +553,37 @@
                     "slow": "Slow",
                     "medium": "Medium",
                     "fast": "Fast"
+                }
+            },
+            "fsv4011_heat_dhw_priority": {
+                "name": "FSV4011 Heat/DHW Priority",
+                "state": {
+                    "dhw": "Hot water",
+                    "heating": "Heating"
+                }
+            },
+            "fsv4021_backup_heater_application": {
+                "name": "FSV4021 Backup Heater Application",
+                "state": {
+                    "no": "Not used",
+                    "buh_two_step": "BUH 1 + 2 (two-step)",
+                    "buh_one_step": "BUH 1 only"
+                }
+            },
+            "fsv4022_buh_bsh_priority": {
+                "name": "FSV4022 BUH/BSH Priority",
+                "state": {
+                    "both": "Both",
+                    "buh_priority": "Backup heater first",
+                    "bsh_priority": "Booster heater first"
+                }
+            },
+            "fsv4041_mixing_valve_application": {
+                "name": "FSV4041 Mixing Valve Application",
+                "state": {
+                    "no": "Not used",
+                    "delta_t_control": "Delta-T control",
+                    "water_law_control": "Water law control"
                 }
             }
         }

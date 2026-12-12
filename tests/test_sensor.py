@@ -182,28 +182,3 @@ async def test_unknown_outdoor_enum(hass: HomeAssistant, report: Report) -> None
         hass.states.get(entity_id(hass, "sensor", "operation_status", "100000")).state
         == "unknown"
     )
-
-
-@pytest.mark.usefixtures("integration")
-@pytest.mark.parametrize(
-    ("key", "message_id", "payload", "expected"),
-    [
-        ("fsv3022_dhw_hp_stop_temp_diff", 0x4261, "0014", "2.0"),
-        ("fsv3023_dhw_hp_start_temp_diff", 0x4262, "0032", "5.0"),
-        ("fsv4011_heat_dhw_priority", 0x409E, "00", "dhw"),
-        ("fsv4061_zone_control_application", 0x411A, "01", "on"),
-        ("compressor_dhw_standard_temperature", 0x427C, "0500", "5.0"),
-    ],
-)
-async def test_fsv_settings(
-    hass: HomeAssistant,
-    report: Report,
-    key: str,
-    message_id: int,
-    payload: str,
-    expected: str,
-) -> None:
-    """Read-only FSV settings show their values, enums and flags as text."""
-    report("200000", message_id, payload)
-    await hass.async_block_till_done()
-    assert hass.states.get(entity_id(hass, "sensor", key)).state == expected

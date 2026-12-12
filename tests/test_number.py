@@ -25,6 +25,13 @@ pytestmark = [pytest.mark.usefixtures("integration"), pytest.mark.platforms("num
         ("fsv1063_roomstat_hysteresis_heating", 17184, "0000", 0.0),
         ("fsv1051_dhw_tank_max_set_point", 0x4252, "0208", 52.0),
         ("fsv3021_dhw_heat_pump_max_temp", 0x4260, "0208", 52.0),
+        ("fsv3022_dhw_hp_stop_temp_diff", 0x4261, "0014", 2.0),
+        ("fsv3023_dhw_hp_start_temp_diff", 0x4262, "0032", 5.0),
+        ("fsv4012_outdoor_temp_priority", 0x426D, "0014", 2.0),
+        ("fsv4024_backup_heater_threshold_temp", 0x4270, "ffce", -5.0),
+        ("fsv4025_defrost_backup_temp", 0x4271, "0096", 15.0),
+        ("fsv4042_target_delta_t_heating", 0x4286, "0064", 10.0),
+        ("fsv4043_target_delta_t_cooling", 0x4287, "0064", 10.0),
     ],
 )
 async def test_fsv(
@@ -113,32 +120,23 @@ async def test_null_number(hass: HomeAssistant, report: Report) -> None:
 
 
 @pytest.mark.parametrize(
-    ("payload", "shown", "written"),
+    ("key", "value"),
     [
-        # Standard 0.1 C scaling.
-        ("0032", "5.0", 6.0),
-        # High-byte form (5 C sent as 0x0500, read as 128.0 C): written back
-        # in the same form (6 C -> 0x0600 after the library's / 0.1 encoding).
-        ("0500", "5.0", (6 * 256 + 0.5) * 0.1),
+        ("fsv4044_mixing_valve_control_factor", 3),
+        ("fsv4045_mixing_valve_control_interval", 5),
+        ("fsv4046_mixing_valve_running_time", 12),
     ],
 )
-async def test_fsv5021_encodings(
-    hass: HomeAssistant,
-    mock_nasa: MagicMock,
-    report: Report,
-    payload: str,
-    shown: str,
-    written: float,
+async def test_integer_settings_write_integers(
+    hass: HomeAssistant, mock_nasa: MagicMock, key: str, value: int
 ) -> None:
-    """FSV 5021 reads as whole degrees and writes back in the unit's own form."""
-    report("200000", 0x427C, payload)
-    await hass.async_block_till_done()
-    target = entity_id(hass, "number", "fsv5021_dhw_saving_temp_offset")
-    assert hass.states.get(target).state == shown
+    """Whole-number mixing valve settings are written as integers."""
     await hass.services.async_call(
-        "number", "set_value", {"entity_id": target, "value": 6}, blocking=True
+        "number",
+        "set_value",
+        {"entity_id": entity_id(hass, "number", key), "value": value},
+        blocking=True,
     )
     call = mock_nasa.return_value.devices["200000"].write_attribute.await_args
-    assert call.args[0].MESSAGE_ID == 0x427C
-    assert call.kwargs["value"] == pytest.approx(written)
-    assert int(call.kwargs["value"] / 0.1) == (0x0600 if payload == "0500" else 60)
+    assert call.kwargs == {"value": value, "mode": DataType.REQUEST}
+    assert isinstance(call.kwargs["value"], int)

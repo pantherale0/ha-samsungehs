@@ -29,13 +29,23 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
     InFsv2031WaterOutTempWL2HeatingMax,
     InFsv2032WaterOutTempWL2HeatingMin,
     InFsv3021,
+    InFsv3022,
+    InFsv3023,
     InFsv3025,
     InFsv3043,
     InFsv3044,
     InFsv3045,
     InFsv3046,
     InFsv3083,
+    InFsv4012,
     InFsv4013,
+    InFsv4024,
+    InFsv4025,
+    InFsv4042,
+    InFsv4043,
+    InFsv4044,
+    InFsv4045,
+    InFsv4046,
     InFsv4052,
     InFsv5011Message,
     InFsv5012Message,
@@ -57,7 +67,7 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
 )
 
 from .entity import SamsungEhsEntity
-from .helpers import decode_fsv5021, fsv5021_is_high_byte, get_dict_value
+from .helpers import get_dict_value
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
@@ -85,6 +95,16 @@ class SamsungEHSNumberKey(StrEnum):
     DHW_MAX_OPERATION_TIME = "dhw_max_operation_time"
     FSV1051_DHW_TANK_MAX_SET_POINT = "fsv1051_dhw_tank_max_set_point"
     FSV3021_DHW_HEAT_PUMP_MAX_TEMP = "fsv3021_dhw_heat_pump_max_temp"
+    FSV3022_DHW_HP_STOP_TEMP_DIFF = "fsv3022_dhw_hp_stop_temp_diff"
+    FSV3023_DHW_HP_START_TEMP_DIFF = "fsv3023_dhw_hp_start_temp_diff"
+    FSV4012_OUTDOOR_TEMP_PRIORITY = "fsv4012_outdoor_temp_priority"
+    FSV4024_BACKUP_HEATER_THRESHOLD_TEMP = "fsv4024_backup_heater_threshold_temp"
+    FSV4025_DEFROST_BACKUP_TEMP = "fsv4025_defrost_backup_temp"
+    FSV4042_TARGET_DELTA_T_HEATING = "fsv4042_target_delta_t_heating"
+    FSV4043_TARGET_DELTA_T_COOLING = "fsv4043_target_delta_t_cooling"
+    FSV4044_MIXING_VALVE_CONTROL_FACTOR = "fsv4044_mixing_valve_control_factor"
+    FSV4045_MIXING_VALVE_CONTROL_INTERVAL = "fsv4045_mixing_valve_control_interval"
+    FSV4046_MIXING_VALVE_RUNNING_TIME = "fsv4046_mixing_valve_running_time"
     INVERTER_PUMP_TARGET_DELTA_T = "inverter_pump_target_delta_t"
     FSV2011_OUTDOOR_TEMP_HEATING_MAX = "fsv2011_outdoor_temp_heating_max"
     FSV2012_OUTDOOR_TEMP_HEATING_MIN = "fsv2012_outdoor_temp_heating_min"
@@ -137,16 +157,6 @@ class SamsungEHSNumberEntityDescription(NumberEntityDescription):
     use_settings_coordinator: bool = True
     # Other messages available_fn or value_fn read, besides message.
     messages: tuple[type[BaseMessage], ...] = ()
-
-
-def _fsv5021_write_value(device: NasaDevice, value: float) -> float:
-    """Encode FSV #5021 the way the unit reports it (high byte if it does)."""
-    degrees = round(value)
-    attribute = device.attributes.get(InFsv5021.MESSAGE_ID)
-    if attribute is not None and fsv5021_is_high_byte(attribute.VALUE):
-        # The library sends int(value / 0.1); +0.5 avoids float truncation.
-        return (degrees * 256 + 0.5) * 0.1
-    return float(degrees)
 
 
 NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
@@ -265,8 +275,8 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         native_max_value=95.0,
         native_unit_of_measurement=UnitOfTime.MINUTES,
     ),
-    # FSV #1051: upper limit for the hot-water set point. The water heater
-    # target is clamped to this value by the controller.
+    # FSV #1051: upper limit for the hot-water set point; the controller clamps the
+    # water heater target to it.
     SamsungEHSNumberEntityDescription(
         key=SamsungEHSNumberKey.FSV1051_DHW_TANK_MAX_SET_POINT,
         message=InFsv1051Message,
@@ -278,7 +288,7 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
     ),
     # FSV #3021: highest water temperature the heat pump makes for hot water
-    # (THP MAX). Above it the booster heater takes over.
+    # (THP MAX); above it the booster heater takes over.
     SamsungEHSNumberEntityDescription(
         key=SamsungEHSNumberKey.FSV3021_DHW_HEAT_PUMP_MAX_TEMP,
         message=InFsv3021,
@@ -288,6 +298,130 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         native_min_value=45.0,
         native_max_value=55.0,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    # FSV #3022: heat pump DHW stop temperature difference (THP OFF = THP MAX + value).
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV3022_DHW_HP_STOP_TEMP_DIFF,
+        message=InFsv3022,
+        translation_key=SamsungEHSNumberKey.FSV3022_DHW_HP_STOP_TEMP_DIFF,
+        requires_read=True,
+        native_step=1.0,
+        native_min_value=0.0,
+        native_max_value=10.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    # FSV #3023: heat pump DHW restart temperature difference
+    # (THP ON = THP OFF - value).
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV3023_DHW_HP_START_TEMP_DIFF,
+        message=InFsv3023,
+        translation_key=SamsungEHSNumberKey.FSV3023_DHW_HP_START_TEMP_DIFF,
+        requires_read=True,
+        native_step=1.0,
+        native_min_value=5.0,
+        native_max_value=30.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    # FSV #4012: outdoor temperature at which heating takes priority over DHW.
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV4012_OUTDOOR_TEMP_PRIORITY,
+        message=InFsv4012,
+        translation_key=SamsungEHSNumberKey.FSV4012_OUTDOOR_TEMP_PRIORITY,
+        requires_read=True,
+        native_step=1.0,
+        native_min_value=-15.0,
+        native_max_value=20.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    # FSV #4024: outdoor temperature below which the backup heater may run.
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV4024_BACKUP_HEATER_THRESHOLD_TEMP,
+        message=InFsv4024,
+        translation_key=SamsungEHSNumberKey.FSV4024_BACKUP_HEATER_THRESHOLD_TEMP,
+        requires_read=True,
+        native_step=1.0,
+        native_min_value=-25.0,
+        native_max_value=35.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    # FSV #4025: water temperature below which the backup heater runs during defrost.
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV4025_DEFROST_BACKUP_TEMP,
+        message=InFsv4025,
+        translation_key=SamsungEHSNumberKey.FSV4025_DEFROST_BACKUP_TEMP,
+        requires_read=True,
+        native_step=5.0,
+        native_min_value=10.0,
+        native_max_value=55.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    # FSV #4042: mixing valve target delta-T for heating.
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV4042_TARGET_DELTA_T_HEATING,
+        message=InFsv4042,
+        translation_key=SamsungEHSNumberKey.FSV4042_TARGET_DELTA_T_HEATING,
+        requires_read=True,
+        native_step=1.0,
+        native_min_value=5.0,
+        native_max_value=15.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    # FSV #4043: mixing valve target delta-T for cooling.
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV4043_TARGET_DELTA_T_COOLING,
+        message=InFsv4043,
+        translation_key=SamsungEHSNumberKey.FSV4043_TARGET_DELTA_T_COOLING,
+        requires_read=True,
+        native_step=1.0,
+        native_min_value=5.0,
+        native_max_value=15.0,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    # FSV #4044: mixing valve control factor.
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV4044_MIXING_VALVE_CONTROL_FACTOR,
+        message=InFsv4044,
+        write_fn=lambda device, value: device.write_attribute(
+            InFsv4044,
+            value=int(value),
+            mode=DataType.REQUEST,
+        ),
+        translation_key=SamsungEHSNumberKey.FSV4044_MIXING_VALVE_CONTROL_FACTOR,
+        requires_read=True,
+        native_step=1.0,
+        native_min_value=1.0,
+        native_max_value=5.0,
+    ),
+    # FSV #4045: mixing valve control interval.
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV4045_MIXING_VALVE_CONTROL_INTERVAL,
+        message=InFsv4045,
+        write_fn=lambda device, value: device.write_attribute(
+            InFsv4045,
+            value=int(value),
+            mode=DataType.REQUEST,
+        ),
+        translation_key=SamsungEHSNumberKey.FSV4045_MIXING_VALVE_CONTROL_INTERVAL,
+        requires_read=True,
+        native_step=1.0,
+        native_min_value=1.0,
+        native_max_value=30.0,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+    ),
+    # FSV #4046: mixing valve running time, in units of 10 s (9 = 90 s).
+    SamsungEHSNumberEntityDescription(
+        key=SamsungEHSNumberKey.FSV4046_MIXING_VALVE_RUNNING_TIME,
+        message=InFsv4046,
+        write_fn=lambda device, value: device.write_attribute(
+            InFsv4046,
+            value=int(value),
+            mode=DataType.REQUEST,
+        ),
+        translation_key=SamsungEHSNumberKey.FSV4046_MIXING_VALVE_RUNNING_TIME,
+        requires_read=True,
+        native_step=3.0,
+        native_min_value=6.0,
+        native_max_value=24.0,
     ),
     # FSV #1061: heating restarts when the leaving water falls this far below its target
     # (the controller only reports it on request, hence requires_read).
@@ -387,9 +521,8 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         message=InFsv4013,
         translation_key=SamsungEHSNumberKey.FSV4013_HEAT_OFF_TEMP,
         requires_read=True,
-        # Installation manual: 14-35 C in 1 C steps.
-        native_step=1.0,
-        native_min_value=14.0,
+        native_step=0.1,
+        native_min_value=10.0,
         native_max_value=35.0,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
     ),
@@ -502,16 +635,6 @@ NUMBERS: tuple[SamsungEHSNumberEntityDescription, ...] = (
         key=SamsungEHSNumberKey.FSV5021_DHW_SAVING_TEMP_OFFSET,
         message=InFsv5021,
         translation_key=SamsungEHSNumberKey.FSV5021_DHW_SAVING_TEMP_OFFSET,
-        value_fn=lambda device: (
-            decode_fsv5021(device.attributes[InFsv5021.MESSAGE_ID].VALUE)
-            if InFsv5021.MESSAGE_ID in device.attributes
-            else None
-        ),
-        write_fn=lambda device, value: device.write_attribute(
-            InFsv5021,
-            value=_fsv5021_write_value(device, value),
-            mode=DataType.REQUEST,
-        ),
         requires_read=True,
         native_step=1.0,
         native_min_value=0.0,

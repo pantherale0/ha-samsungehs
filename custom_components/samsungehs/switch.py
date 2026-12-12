@@ -19,6 +19,8 @@ from pysamsungnasa.protocol.enum import (
 )
 from pysamsungnasa.protocol.factory.messages.indoor import (
     InFsv3041,
+    InFsv4023,
+    InFsv4061Message,
     InFsv5051,
     InOutingModeMessage,
     InSilenceMessage,
@@ -43,6 +45,8 @@ class SamsungEHSSwitchKey(StrEnum):
     QUIET_MODE = "quiet_mode"
     FREQUENCY_RATIO_CONTROL = "frequency_ratio_control"
     DHW_DISINFECTION = "dhw_disinfection"
+    FSV4023_COLD_WEATHER_COMPENSATION = "fsv4023_cold_weather_compensation"
+    FSV4061_ZONE_CONTROL_APPLICATION = "fsv4061_zone_control_application"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -84,6 +88,18 @@ SWITCHES: tuple[SamsungEHSSwitchEntityDescription, ...] = (
         key=SamsungEHSSwitchKey.DHW_DISINFECTION,
         translation_key=SamsungEHSSwitchKey.DHW_DISINFECTION,
         message=InFsv3041,
+        requires_read=True,
+    ),
+    SamsungEHSSwitchEntityDescription(
+        key=SamsungEHSSwitchKey.FSV4023_COLD_WEATHER_COMPENSATION,
+        translation_key=SamsungEHSSwitchKey.FSV4023_COLD_WEATHER_COMPENSATION,
+        message=InFsv4023,
+        requires_read=True,
+    ),
+    SamsungEHSSwitchEntityDescription(
+        key=SamsungEHSSwitchKey.FSV4061_ZONE_CONTROL_APPLICATION,
+        translation_key=SamsungEHSSwitchKey.FSV4061_ZONE_CONTROL_APPLICATION,
+        message=InFsv4061Message,
         requires_read=True,
     ),
 )

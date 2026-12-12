@@ -21,7 +21,6 @@ from homeassistant.const import (
     UnitOfEnergy,
     UnitOfPower,
     UnitOfTemperature,
-    UnitOfTime,
 )
 from pysamsungnasa.helpers import Address
 from pysamsungnasa.protocol.enum import (
@@ -33,7 +32,6 @@ from pysamsungnasa.protocol.enum import (
 from pysamsungnasa.protocol.factory.messages import basic, indoor, outdoor
 
 from .entity import SamsungEhsEntity
-from .helpers import decode_fsv5021
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -101,22 +99,6 @@ class SamsungEhsSensorKey(StrEnum):
     COMPRESSOR_DHW_STANDARD_TEMPERATURE = "compressor_dhw_standard_temperature"
     DHW_MIN_OPERATING_TIME = "dhw_min_operating_time"
     DHW_MAX_OPERATING_TIME = "dhw_max_operating_time"
-    FSV3022_DHW_HP_STOP_TEMP_DIFF = "fsv3022_dhw_hp_stop_temp_diff"
-    FSV3023_DHW_HP_START_TEMP_DIFF = "fsv3023_dhw_hp_start_temp_diff"
-    FSV4011_HEAT_DHW_PRIORITY = "fsv4011_heat_dhw_priority"
-    FSV4012_OUTDOOR_TEMP_PRIORITY = "fsv4012_outdoor_temp_priority"
-    FSV4021_BACKUP_HEATER_APPLICATION = "fsv4021_backup_heater_application"
-    FSV4022_BUH_BSH_PRIORITY = "fsv4022_buh_bsh_priority"
-    FSV4023_COLD_WEATHER_COMPENSATION = "fsv4023_cold_weather_compensation"
-    FSV4024_BACKUP_HEATER_THRESHOLD_TEMP = "fsv4024_backup_heater_threshold_temp"
-    FSV4025_DEFROST_BACKUP_TEMP = "fsv4025_defrost_backup_temp"
-    FSV4041_MIXING_VALVE_APPLICATION = "fsv4041_mixing_valve_application"
-    FSV4042_TARGET_DELTA_T_HEATING = "fsv4042_target_delta_t_heating"
-    FSV4043_TARGET_DELTA_T_COOLING = "fsv4043_target_delta_t_cooling"
-    FSV4044_MIXING_VALVE_CONTROL_FACTOR = "fsv4044_mixing_valve_control_factor"
-    FSV4045_MIXING_VALVE_CONTROL_INTERVAL = "fsv4045_mixing_valve_control_interval"
-    FSV4046_MIXING_VALVE_RUNNING_TIME = "fsv4046_mixing_valve_running_time"
-    FSV4061_ZONE_CONTROL_APPLICATION = "fsv4061_zone_control_application"
 
 
 @dataclass(kw_only=True, frozen=True)
@@ -154,41 +136,6 @@ def _enum_value(device: NasaDevice, message: type[BaseMessage]) -> str | None:
     if attribute is None or not isinstance(attribute.VALUE, Enum):
         return None
     return attribute.VALUE.name.lower()
-
-
-def _bool_value(device: NasaDevice, message: type[BaseMessage]) -> str | None:
-    """Return "on" or "off" from a boolean device attribute."""
-    attribute = device.attributes.get(message.MESSAGE_ID)
-    if attribute is None or not isinstance(attribute.VALUE, bool):
-        return None
-    return "on" if attribute.VALUE else "off"
-
-
-def _fsv_setting(
-    key: SamsungEhsSensorKey,
-    message: type[BaseMessage],
-    *,
-    unit: str | None = None,
-    temperature: bool = False,
-    kind: str = "number",
-) -> SamsungEhsSensorEntityDescription:
-    """Describe a read-only installer setting (FSV), polled with the settings."""
-    value_fn: Callable[[NasaDevice], Any] | None = None
-    if kind == "enum":
-        value_fn = lambda device: _enum_value(device, message)  # noqa: E731
-    elif kind == "bool":
-        value_fn = lambda device: _bool_value(device, message)  # noqa: E731
-    return SamsungEhsSensorEntityDescription(
-        key=key,
-        translation_key=key,
-        message=message,
-        value_fn=value_fn,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        native_unit_of_measurement=unit,
-        device_class=SensorDeviceClass.TEMPERATURE if temperature else None,
-        requires_read=True,
-        use_settings_coordinator=True,
-    )
 
 
 ALL_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
@@ -549,11 +496,6 @@ INDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         message=indoor.InFsv5021,
-        value_fn=lambda device: (
-            decode_fsv5021(device.attributes[indoor.InFsv5021.MESSAGE_ID].VALUE)
-            if indoor.InFsv5021.MESSAGE_ID in device.attributes
-            else None
-        ),
         requires_read=True,
         use_settings_coordinator=True,
     ),
@@ -570,84 +512,6 @@ INDOOR_ENTITY_DESCRIPTIONS: tuple[SamsungEhsSensorEntityDescription, ...] = (
         native_unit_of_measurement="minutes",
         state_class=SensorStateClass.MEASUREMENT,
         message=indoor.InFsv3025,
-    ),
-    # Read-only installer settings (FSV): change these on the controller.
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV3022_DHW_HP_STOP_TEMP_DIFF,
-        indoor.InFsv3022,
-        unit=UnitOfTemperature.CELSIUS,
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV3023_DHW_HP_START_TEMP_DIFF,
-        indoor.InFsv3023,
-        unit=UnitOfTemperature.CELSIUS,
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4011_HEAT_DHW_PRIORITY, indoor.InFsv4011, kind="enum"
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4012_OUTDOOR_TEMP_PRIORITY,
-        indoor.InFsv4012,
-        unit=UnitOfTemperature.CELSIUS,
-        temperature=True,
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4021_BACKUP_HEATER_APPLICATION,
-        indoor.InFsv4021,
-        kind="enum",
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4022_BUH_BSH_PRIORITY, indoor.InFsv4022, kind="enum"
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4023_COLD_WEATHER_COMPENSATION,
-        indoor.InFsv4023,
-        kind="bool",
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4024_BACKUP_HEATER_THRESHOLD_TEMP,
-        indoor.InFsv4024,
-        unit=UnitOfTemperature.CELSIUS,
-        temperature=True,
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4025_DEFROST_BACKUP_TEMP,
-        indoor.InFsv4025,
-        unit=UnitOfTemperature.CELSIUS,
-        temperature=True,
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4041_MIXING_VALVE_APPLICATION,
-        indoor.InFsv4041,
-        kind="enum",
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4042_TARGET_DELTA_T_HEATING,
-        indoor.InFsv4042,
-        unit=UnitOfTemperature.CELSIUS,
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4043_TARGET_DELTA_T_COOLING,
-        indoor.InFsv4043,
-        unit=UnitOfTemperature.CELSIUS,
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4044_MIXING_VALVE_CONTROL_FACTOR, indoor.InFsv4044
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4045_MIXING_VALVE_CONTROL_INTERVAL,
-        indoor.InFsv4045,
-        unit=UnitOfTime.MINUTES,
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4046_MIXING_VALVE_RUNNING_TIME,
-        indoor.InFsv4046,
-        unit="x10 s",
-    ),
-    _fsv_setting(
-        SamsungEhsSensorKey.FSV4061_ZONE_CONTROL_APPLICATION,
-        indoor.InFsv4061Message,
-        kind="bool",
     ),
 )
 

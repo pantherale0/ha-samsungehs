@@ -10,6 +10,10 @@ from pysamsungnasa.protocol.enum import (
     DhwReferenceTemp,
     InFsv2041WaterLawTypeHeating,
     InFsv2093,
+    InFsv4011,
+    InFsv4021,
+    InFsv4022,
+    InFsv4041,
     InUseThermostat,
 )
 
@@ -31,6 +35,11 @@ pytestmark = [pytest.mark.usefixtures("integration"), pytest.mark.platforms("sel
         ("remote_controller_room_temp_control", 16679, "02", "wl_interlink_pump1", InFsv2093),
         ("remote_controller_room_temp_control", 16679, "03", "wl_interlink_pump2", InFsv2093),
         ("remote_controller_room_temp_control", 16679, "04", "wl_interlink_pump3", InFsv2093),
+        ("fsv4011_heat_dhw_priority", 0x409E, "00", "dhw", InFsv4011),
+        ("fsv4011_heat_dhw_priority", 0x409E, "01", "heating", InFsv4011),
+        ("fsv4021_backup_heater_application", 0x409F, "01", "buh_two_step", InFsv4021),
+        ("fsv4022_buh_bsh_priority", 0x40A0, "02", "bsh_priority", InFsv4022),
+        ("fsv4041_mixing_valve_application", 0x40C0, "02", "water_law_control", InFsv4041),
     ],
 )
 async def test_enum(

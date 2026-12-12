@@ -1267,6 +1267,66 @@
     'state': 'unavailable',
   })
 # ---
+# name: test_inventory[number][number.200000_fsv1051_dhw_tank_max_set_point-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 70.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 50.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv1051_dhw_tank_max_set_point',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV1051 DHW Tank Max Set Point',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV1051 DHW Tank Max Set Point',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV1051_DHW_TANK_MAX_SET_POINT: 'fsv1051_dhw_tank_max_set_point'>,
+    'unique_id': '200000_200000_fsv1051_dhw_tank_max_set_point',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv1051_dhw_tank_max_set_point-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV1051 DHW Tank Max Set Point',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 70.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 50.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv1051_dhw_tank_max_set_point',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_inventory[number][number.200000_fsv1061_lwt_hysteresis_heating-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -1747,6 +1807,186 @@
     'state': 'unknown',
   })
 # ---
+# name: test_inventory[number][number.200000_fsv3021_dhw_heat_pump_max_temp-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 55.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 45.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv3021_dhw_heat_pump_max_temp',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV3021 DHW Heat Pump Max Temp',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV3021 DHW Heat Pump Max Temp',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV3021_DHW_HEAT_PUMP_MAX_TEMP: 'fsv3021_dhw_heat_pump_max_temp'>,
+    'unique_id': '200000_200000_fsv3021_dhw_heat_pump_max_temp',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv3021_dhw_heat_pump_max_temp-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV3021 DHW Heat Pump Max Temp',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 55.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 45.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv3021_dhw_heat_pump_max_temp',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv3022_dhw_heat_pump_stop_temp_difference-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv3022_dhw_heat_pump_stop_temp_difference',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV3022 DHW Heat Pump Stop Temp Difference',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV3022 DHW Heat Pump Stop Temp Difference',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV3022_DHW_HP_STOP_TEMP_DIFF: 'fsv3022_dhw_hp_stop_temp_diff'>,
+    'unique_id': '200000_200000_fsv3022_dhw_hp_stop_temp_diff',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv3022_dhw_heat_pump_stop_temp_difference-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV3022 DHW Heat Pump Stop Temp Difference',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 10.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 0.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv3022_dhw_heat_pump_stop_temp_difference',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv3023_dhw_heat_pump_restart_temp_difference-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 30.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv3023_dhw_heat_pump_restart_temp_difference',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV3023 DHW Heat Pump Restart Temp Difference',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV3023 DHW Heat Pump Restart Temp Difference',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV3023_DHW_HP_START_TEMP_DIFF: 'fsv3023_dhw_hp_start_temp_diff'>,
+    'unique_id': '200000_200000_fsv3023_dhw_hp_start_temp_diff',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv3023_dhw_heat_pump_restart_temp_difference-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV3023 DHW Heat Pump Restart Temp Difference',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 30.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv3023_dhw_heat_pump_restart_temp_difference',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_inventory[number][number.200000_fsv3083_booster_heater_capacity-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -1807,15 +2047,15 @@
     'state': 'unknown',
   })
 # ---
-# name: test_inventory[number][number.200000_fsv_1051_dhw_tank_max_set_point-entry]
+# name: test_inventory[number][number.200000_fsv4012_outdoor_temp_for_priority-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
     ]),
     'area_id': None,
     'capabilities': dict({
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 70.0,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 50.0,
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 20.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -15.0,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
       <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
     }),
@@ -1826,7 +2066,7 @@
     'disabled_by': None,
     'domain': 'number',
     'entity_category': None,
-    'entity_id': 'number.200000_fsv_1051_dhw_tank_max_set_point',
+    'entity_id': 'number.200000_fsv4012_outdoor_temp_for_priority',
     'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
@@ -1834,48 +2074,48 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'FSV 1051 DHW tank max set point',
+    'object_id_base': 'FSV4012 Outdoor Temp for Priority',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'FSV 1051 DHW tank max set point',
+    'original_name': 'FSV4012 Outdoor Temp for Priority',
     'platform': 'samsungehs',
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': <SamsungEHSNumberKey.FSV1051_DHW_TANK_MAX_SET_POINT: 'fsv1051_dhw_tank_max_set_point'>,
-    'unique_id': '200000_200000_fsv1051_dhw_tank_max_set_point',
+    'translation_key': <SamsungEHSNumberKey.FSV4012_OUTDOOR_TEMP_PRIORITY: 'fsv4012_outdoor_temp_priority'>,
+    'unique_id': '200000_200000_fsv4012_outdoor_temp_priority',
     'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
   })
 # ---
-# name: test_inventory[number][number.200000_fsv_1051_dhw_tank_max_set_point-state]
+# name: test_inventory[number][number.200000_fsv4012_outdoor_temp_for_priority-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 1051 DHW tank max set point',
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 70.0,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 50.0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4012 Outdoor Temp for Priority',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 20.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -15.0,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
       <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
     }),
     'context': <ANY>,
-    'entity_id': 'number.200000_fsv_1051_dhw_tank_max_set_point',
+    'entity_id': 'number.200000_fsv4012_outdoor_temp_for_priority',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': 'unknown',
   })
 # ---
-# name: test_inventory[number][number.200000_fsv_3021_dhw_heat_pump_max_temp-entry]
+# name: test_inventory[number][number.200000_fsv4024_backup_heater_threshold_temp-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
       None,
     ]),
     'area_id': None,
     'capabilities': dict({
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 55.0,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 45.0,
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 35.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -25.0,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
       <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
     }),
@@ -1886,7 +2126,7 @@
     'disabled_by': None,
     'domain': 'number',
     'entity_category': None,
-    'entity_id': 'number.200000_fsv_3021_dhw_heat_pump_max_temp',
+    'entity_id': 'number.200000_fsv4024_backup_heater_threshold_temp',
     'has_entity_name': True,
     'hidden_by': None,
     'icon': None,
@@ -1894,33 +2134,391 @@
     'labels': set({
     }),
     'name': None,
-    'object_id_base': 'FSV 3021 DHW heat pump max temp',
+    'object_id_base': 'FSV4024 Backup Heater Threshold Temp',
     'options': dict({
     }),
     'original_device_class': None,
     'original_icon': None,
-    'original_name': 'FSV 3021 DHW heat pump max temp',
+    'original_name': 'FSV4024 Backup Heater Threshold Temp',
     'platform': 'samsungehs',
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': <SamsungEHSNumberKey.FSV3021_DHW_HEAT_PUMP_MAX_TEMP: 'fsv3021_dhw_heat_pump_max_temp'>,
-    'unique_id': '200000_200000_fsv3021_dhw_heat_pump_max_temp',
+    'translation_key': <SamsungEHSNumberKey.FSV4024_BACKUP_HEATER_THRESHOLD_TEMP: 'fsv4024_backup_heater_threshold_temp'>,
+    'unique_id': '200000_200000_fsv4024_backup_heater_threshold_temp',
     'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
   })
 # ---
-# name: test_inventory[number][number.200000_fsv_3021_dhw_heat_pump_max_temp-state]
+# name: test_inventory[number][number.200000_fsv4024_backup_heater_threshold_temp-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 3021 DHW heat pump max temp',
-      <NumberEntityCapabilityAttribute.MAX: 'max'>: 55.0,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 45.0,
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4024 Backup Heater Threshold Temp',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 35.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: -25.0,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
       <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
     }),
     'context': <ANY>,
-    'entity_id': 'number.200000_fsv_3021_dhw_heat_pump_max_temp',
+    'entity_id': 'number.200000_fsv4024_backup_heater_threshold_temp',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4025_defrost_backup_temp-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 55.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 10.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv4025_defrost_backup_temp',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4025 Defrost Backup Temp',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4025 Defrost Backup Temp',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV4025_DEFROST_BACKUP_TEMP: 'fsv4025_defrost_backup_temp'>,
+    'unique_id': '200000_200000_fsv4025_defrost_backup_temp',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4025_defrost_backup_temp-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4025 Defrost Backup Temp',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 55.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 10.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 5.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv4025_defrost_backup_temp',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4042_mixing_valve_target_delta_t_heating-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 15.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv4042_mixing_valve_target_delta_t_heating',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4042 Mixing Valve Target Delta-T Heating',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4042 Mixing Valve Target Delta-T Heating',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV4042_TARGET_DELTA_T_HEATING: 'fsv4042_target_delta_t_heating'>,
+    'unique_id': '200000_200000_fsv4042_target_delta_t_heating',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4042_mixing_valve_target_delta_t_heating-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4042 Mixing Valve Target Delta-T Heating',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 15.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv4042_mixing_valve_target_delta_t_heating',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4043_mixing_valve_target_delta_t_cooling-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 15.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv4043_mixing_valve_target_delta_t_cooling',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4043 Mixing Valve Target Delta-T Cooling',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4043 Mixing Valve Target Delta-T Cooling',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV4043_TARGET_DELTA_T_COOLING: 'fsv4043_target_delta_t_cooling'>,
+    'unique_id': '200000_200000_fsv4043_target_delta_t_cooling',
+    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4043_mixing_valve_target_delta_t_cooling-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4043 Mixing Valve Target Delta-T Cooling',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 15.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 5.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv4043_mixing_valve_target_delta_t_cooling',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4044_mixing_valve_control_factor-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 5.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv4044_mixing_valve_control_factor',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4044 Mixing Valve Control Factor',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4044 Mixing Valve Control Factor',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV4044_MIXING_VALVE_CONTROL_FACTOR: 'fsv4044_mixing_valve_control_factor'>,
+    'unique_id': '200000_200000_fsv4044_mixing_valve_control_factor',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4044_mixing_valve_control_factor-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4044 Mixing Valve Control Factor',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 5.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv4044_mixing_valve_control_factor',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4045_mixing_valve_control_interval-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 30.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv4045_mixing_valve_control_interval',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4045 Mixing Valve Control Interval',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4045 Mixing Valve Control Interval',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV4045_MIXING_VALVE_CONTROL_INTERVAL: 'fsv4045_mixing_valve_control_interval'>,
+    'unique_id': '200000_200000_fsv4045_mixing_valve_control_interval',
+    'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4045_mixing_valve_control_interval-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4045 Mixing Valve Control Interval',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 30.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 1.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.MINUTES: 'min'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv4045_mixing_valve_control_interval',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4046_mixing_valve_running_time_x10_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 24.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 6.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 3.0,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': None,
+    'entity_id': 'number.200000_fsv4046_mixing_valve_running_time_x10_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4046 Mixing Valve Running Time (x10 s)',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4046 Mixing Valve Running Time (x10 s)',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSNumberKey.FSV4046_MIXING_VALVE_RUNNING_TIME: 'fsv4046_mixing_valve_running_time'>,
+    'unique_id': '200000_200000_fsv4046_mixing_valve_running_time',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_inventory[number][number.200000_fsv4046_mixing_valve_running_time_x10_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4046 Mixing Valve Running Time (x10 s)',
+      <NumberEntityCapabilityAttribute.MAX: 'max'>: 24.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 6.0,
+      <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 3.0,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.200000_fsv4046_mixing_valve_running_time_x10_s',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -1935,9 +2533,9 @@
     'area_id': None,
     'capabilities': dict({
       <NumberEntityCapabilityAttribute.MAX: 'max'>: 35.0,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 14.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 10.0,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
-      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.1,
     }),
     'config_entry_id': <ANY>,
     'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
@@ -1974,9 +2572,9 @@
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 Heat Off Temp',
       <NumberEntityCapabilityAttribute.MAX: 'max'>: 35.0,
-      <NumberEntityCapabilityAttribute.MIN: 'min'>: 14.0,
+      <NumberEntityCapabilityAttribute.MIN: 'min'>: 10.0,
       <NumberEntityCapabilityAttribute.MODE: 'mode'>: <NumberMode.BOX: 'box'>,
-      <NumberEntityCapabilityAttribute.STEP: 'step'>: 1.0,
+      <NumberEntityCapabilityAttribute.STEP: 'step'>: 0.1,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
     }),
     'context': <ANY>,
@@ -2892,6 +3490,248 @@
     }),
     'context': <ANY>,
     'entity_id': 'select.200000_dhw_disinfection_day_of_week',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[select][select.200000_fsv4011_heat_dhw_priority-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'dhw',
+        'heating',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': None,
+    'entity_id': 'select.200000_fsv4011_heat_dhw_priority',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4011 Heat/DHW Priority',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4011 Heat/DHW Priority',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSSelectKey.FSV4011_HEAT_DHW_PRIORITY: 'fsv4011_heat_dhw_priority'>,
+    'unique_id': '200000_200000_fsv4011_heat_dhw_priority',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_inventory[select][select.200000_fsv4011_heat_dhw_priority-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4011 Heat/DHW Priority',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'dhw',
+        'heating',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.200000_fsv4011_heat_dhw_priority',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[select][select.200000_fsv4021_backup_heater_application-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'no',
+        'buh_two_step',
+        'buh_one_step',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': None,
+    'entity_id': 'select.200000_fsv4021_backup_heater_application',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4021 Backup Heater Application',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4021 Backup Heater Application',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSSelectKey.FSV4021_BACKUP_HEATER_APPLICATION: 'fsv4021_backup_heater_application'>,
+    'unique_id': '200000_200000_fsv4021_backup_heater_application',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_inventory[select][select.200000_fsv4021_backup_heater_application-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4021 Backup Heater Application',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'no',
+        'buh_two_step',
+        'buh_one_step',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.200000_fsv4021_backup_heater_application',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[select][select.200000_fsv4022_buh_bsh_priority-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'both',
+        'buh_priority',
+        'bsh_priority',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': None,
+    'entity_id': 'select.200000_fsv4022_buh_bsh_priority',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4022 BUH/BSH Priority',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4022 BUH/BSH Priority',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSSelectKey.FSV4022_BUH_BSH_PRIORITY: 'fsv4022_buh_bsh_priority'>,
+    'unique_id': '200000_200000_fsv4022_buh_bsh_priority',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_inventory[select][select.200000_fsv4022_buh_bsh_priority-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4022 BUH/BSH Priority',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'both',
+        'buh_priority',
+        'bsh_priority',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.200000_fsv4022_buh_bsh_priority',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[select][select.200000_fsv4041_mixing_valve_application-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'no',
+        'delta_t_control',
+        'water_law_control',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': None,
+    'entity_id': 'select.200000_fsv4041_mixing_valve_application',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4041 Mixing Valve Application',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4041 Mixing Valve Application',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSSelectKey.FSV4041_MIXING_VALVE_APPLICATION: 'fsv4041_mixing_valve_application'>,
+    'unique_id': '200000_200000_fsv4041_mixing_valve_application',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_inventory[select][select.200000_fsv4041_mixing_valve_application-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4041 Mixing Valve Application',
+      <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'no',
+        'delta_t_control',
+        'water_law_control',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.200000_fsv4041_mixing_valve_application',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -5517,827 +6357,6 @@
     'state': 'unavailable',
   })
 # ---
-# name: test_inventory[sensor][sensor.200000_fsv_3022_dhw_heat_pump_stop_temp_difference-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_3022_dhw_heat_pump_stop_temp_difference',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 3022 DHW heat pump stop temp difference',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 3022 DHW heat pump stop temp difference',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV3022_DHW_HP_STOP_TEMP_DIFF: 'fsv3022_dhw_hp_stop_temp_diff'>,
-    'unique_id': '200000_200000_fsv3022_dhw_hp_stop_temp_diff',
-    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_3022_dhw_heat_pump_stop_temp_difference-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 3022 DHW heat pump stop temp difference',
-      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_3022_dhw_heat_pump_stop_temp_difference',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_3023_dhw_heat_pump_restart_temp_difference-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_3023_dhw_heat_pump_restart_temp_difference',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 3023 DHW heat pump restart temp difference',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 3023 DHW heat pump restart temp difference',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV3023_DHW_HP_START_TEMP_DIFF: 'fsv3023_dhw_hp_start_temp_diff'>,
-    'unique_id': '200000_200000_fsv3023_dhw_hp_start_temp_diff',
-    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_3023_dhw_heat_pump_restart_temp_difference-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 3023 DHW heat pump restart temp difference',
-      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_3023_dhw_heat_pump_restart_temp_difference',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4011_heat_dhw_priority-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4011_heat_dhw_priority',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4011 Heat/DHW priority',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4011 Heat/DHW priority',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4011_HEAT_DHW_PRIORITY: 'fsv4011_heat_dhw_priority'>,
-    'unique_id': '200000_200000_fsv4011_heat_dhw_priority',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4011_heat_dhw_priority-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4011 Heat/DHW priority',
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4011_heat_dhw_priority',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4012_outdoor_temp_for_priority-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4012_outdoor_temp_for_priority',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4012 Outdoor temp for priority',
-    'options': dict({
-      'sensor': dict({
-        'suggested_display_precision': 1,
-      }),
-    }),
-    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
-    'original_icon': None,
-    'original_name': 'FSV 4012 Outdoor temp for priority',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4012_OUTDOOR_TEMP_PRIORITY: 'fsv4012_outdoor_temp_priority'>,
-    'unique_id': '200000_200000_fsv4012_outdoor_temp_priority',
-    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4012_outdoor_temp_for_priority-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4012 Outdoor temp for priority',
-      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4012_outdoor_temp_for_priority',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4021_backup_heater_application-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4021_backup_heater_application',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4021 Backup heater application',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4021 Backup heater application',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4021_BACKUP_HEATER_APPLICATION: 'fsv4021_backup_heater_application'>,
-    'unique_id': '200000_200000_fsv4021_backup_heater_application',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4021_backup_heater_application-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4021 Backup heater application',
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4021_backup_heater_application',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4022_buh_bsh_priority-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4022_buh_bsh_priority',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4022 BUH/BSH priority',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4022 BUH/BSH priority',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4022_BUH_BSH_PRIORITY: 'fsv4022_buh_bsh_priority'>,
-    'unique_id': '200000_200000_fsv4022_buh_bsh_priority',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4022_buh_bsh_priority-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4022 BUH/BSH priority',
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4022_buh_bsh_priority',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4023_cold_weather_compensation-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4023_cold_weather_compensation',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4023 Cold weather compensation',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4023 Cold weather compensation',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4023_COLD_WEATHER_COMPENSATION: 'fsv4023_cold_weather_compensation'>,
-    'unique_id': '200000_200000_fsv4023_cold_weather_compensation',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4023_cold_weather_compensation-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4023 Cold weather compensation',
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4023_cold_weather_compensation',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4024_backup_heater_threshold_temp-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4024_backup_heater_threshold_temp',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4024 Backup heater threshold temp',
-    'options': dict({
-      'sensor': dict({
-        'suggested_display_precision': 1,
-      }),
-    }),
-    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
-    'original_icon': None,
-    'original_name': 'FSV 4024 Backup heater threshold temp',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4024_BACKUP_HEATER_THRESHOLD_TEMP: 'fsv4024_backup_heater_threshold_temp'>,
-    'unique_id': '200000_200000_fsv4024_backup_heater_threshold_temp',
-    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4024_backup_heater_threshold_temp-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4024 Backup heater threshold temp',
-      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4024_backup_heater_threshold_temp',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4025_defrost_backup_temp-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4025_defrost_backup_temp',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4025 Defrost backup temp',
-    'options': dict({
-      'sensor': dict({
-        'suggested_display_precision': 1,
-      }),
-    }),
-    'original_device_class': <SensorDeviceClass.TEMPERATURE: 'temperature'>,
-    'original_icon': None,
-    'original_name': 'FSV 4025 Defrost backup temp',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4025_DEFROST_BACKUP_TEMP: 'fsv4025_defrost_backup_temp'>,
-    'unique_id': '200000_200000_fsv4025_defrost_backup_temp',
-    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4025_defrost_backup_temp-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'temperature',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4025 Defrost backup temp',
-      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4025_defrost_backup_temp',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4041_mixing_valve_application-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4041_mixing_valve_application',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4041 Mixing valve application',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4041 Mixing valve application',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4041_MIXING_VALVE_APPLICATION: 'fsv4041_mixing_valve_application'>,
-    'unique_id': '200000_200000_fsv4041_mixing_valve_application',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4041_mixing_valve_application-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4041 Mixing valve application',
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4041_mixing_valve_application',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4042_target_delta_t_heating-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4042_target_delta_t_heating',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4042 Target delta-T heating',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4042 Target delta-T heating',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4042_TARGET_DELTA_T_HEATING: 'fsv4042_target_delta_t_heating'>,
-    'unique_id': '200000_200000_fsv4042_target_delta_t_heating',
-    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4042_target_delta_t_heating-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4042 Target delta-T heating',
-      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4042_target_delta_t_heating',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4043_target_delta_t_cooling-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4043_target_delta_t_cooling',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4043 Target delta-T cooling',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4043 Target delta-T cooling',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4043_TARGET_DELTA_T_COOLING: 'fsv4043_target_delta_t_cooling'>,
-    'unique_id': '200000_200000_fsv4043_target_delta_t_cooling',
-    'unit_of_measurement': <UnitOfTemperature.CELSIUS: '°C'>,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4043_target_delta_t_cooling-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4043 Target delta-T cooling',
-      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTemperature.CELSIUS: '°C'>,
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4043_target_delta_t_cooling',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4044_mixing_valve_control_factor-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4044_mixing_valve_control_factor',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4044 Mixing valve control factor',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4044 Mixing valve control factor',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4044_MIXING_VALVE_CONTROL_FACTOR: 'fsv4044_mixing_valve_control_factor'>,
-    'unique_id': '200000_200000_fsv4044_mixing_valve_control_factor',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4044_mixing_valve_control_factor-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4044 Mixing valve control factor',
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4044_mixing_valve_control_factor',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4045_mixing_valve_control_interval-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4045_mixing_valve_control_interval',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4045 Mixing valve control interval',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4045 Mixing valve control interval',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4045_MIXING_VALVE_CONTROL_INTERVAL: 'fsv4045_mixing_valve_control_interval'>,
-    'unique_id': '200000_200000_fsv4045_mixing_valve_control_interval',
-    'unit_of_measurement': <UnitOfTime.MINUTES: 'min'>,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4045_mixing_valve_control_interval-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4045 Mixing valve control interval',
-      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.MINUTES: 'min'>,
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4045_mixing_valve_control_interval',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4046_mixing_valve_running_time-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4046_mixing_valve_running_time',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4046 Mixing valve running time',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4046 Mixing valve running time',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4046_MIXING_VALVE_RUNNING_TIME: 'fsv4046_mixing_valve_running_time'>,
-    'unique_id': '200000_200000_fsv4046_mixing_valve_running_time',
-    'unit_of_measurement': 'x10 s',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4046_mixing_valve_running_time-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4046 Mixing valve running time',
-      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'x10 s',
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4046_mixing_valve_running_time',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4061_zone_control_application-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
-    'device_class': None,
-    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
-    'disabled_by': None,
-    'domain': 'sensor',
-    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
-    'entity_id': 'sensor.200000_fsv_4061_zone_control_application',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'FSV 4061 Zone control application',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'FSV 4061 Zone control application',
-    'platform': 'samsungehs',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': <SamsungEhsSensorKey.FSV4061_ZONE_CONTROL_APPLICATION: 'fsv4061_zone_control_application'>,
-    'unique_id': '200000_200000_fsv4061_zone_control_application',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_inventory[sensor][sensor.200000_fsv_4061_zone_control_application-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV 4061 Zone control application',
-    }),
-    'context': <ANY>,
-    'entity_id': 'sensor.200000_fsv_4061_zone_control_application',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'unavailable',
-  })
-# ---
 # name: test_inventory[sensor][sensor.200000_leaving_water_temperature-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -6842,6 +6861,106 @@
     }),
     'context': <ANY>,
     'entity_id': 'switch.200000_dhw_disinfection_cycle',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[switch][switch.200000_fsv4023_cold_weather_compensation-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'switch',
+    'entity_category': None,
+    'entity_id': 'switch.200000_fsv4023_cold_weather_compensation',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4023 Cold Weather Compensation',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4023 Cold Weather Compensation',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSSwitchKey.FSV4023_COLD_WEATHER_COMPENSATION: 'fsv4023_cold_weather_compensation'>,
+    'unique_id': '200000_200000_fsv4023_cold_weather_compensation',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_inventory[switch][switch.200000_fsv4023_cold_weather_compensation-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4023 Cold Weather Compensation',
+    }),
+    'context': <ANY>,
+    'entity_id': 'switch.200000_fsv4023_cold_weather_compensation',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_inventory[switch][switch.200000_fsv4061_zone_control_application-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ConfigSubentry subentry_type='device' title='200000'>,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('samsungehs', '200000_200000')]>,
+    'disabled_by': None,
+    'domain': 'switch',
+    'entity_category': None,
+    'entity_id': 'switch.200000_fsv4061_zone_control_application',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'FSV4061 Zone Control Application',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'FSV4061 Zone Control Application',
+    'platform': 'samsungehs',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': <SamsungEHSSwitchKey.FSV4061_ZONE_CONTROL_APPLICATION: 'fsv4061_zone_control_application'>,
+    'unique_id': '200000_200000_fsv4061_zone_control_application',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_inventory[switch][switch.200000_fsv4061_zone_control_application-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: '200000 FSV4061 Zone Control Application',
+    }),
+    'context': <ANY>,
+    'entity_id': 'switch.200000_fsv4061_zone_control_application',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
