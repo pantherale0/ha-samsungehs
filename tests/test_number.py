@@ -23,6 +23,15 @@ pytestmark = [pytest.mark.usefixtures("integration"), pytest.mark.platforms("num
         ("fsv3083_bsh_capacity", 17135, "0003", 3.0),
         ("fsv1061_lwt_hysteresis_heating", 17182, "0028", 4.0),
         ("fsv1063_roomstat_hysteresis_heating", 17184, "0000", 0.0),
+        ("fsv1051_dhw_tank_max_set_point", 0x4252, "0208", 52.0),
+        ("fsv3021_dhw_heat_pump_max_temp", 0x4260, "0208", 52.0),
+        ("fsv3022_dhw_hp_stop_temp_diff", 0x4261, "0014", 2.0),
+        ("fsv3023_dhw_hp_start_temp_diff", 0x4262, "0032", 5.0),
+        ("fsv4012_outdoor_temp_priority", 0x426D, "0014", 2.0),
+        ("fsv4024_backup_heater_threshold_temp", 0x4270, "ffce", -5.0),
+        ("fsv4025_defrost_backup_temp", 0x4271, "0096", 15.0),
+        ("fsv4042_target_delta_t_heating", 0x4286, "0064", 10.0),
+        ("fsv4043_target_delta_t_cooling", 0x4287, "0064", 10.0),
     ],
 )
 async def test_fsv(
@@ -108,3 +117,26 @@ async def test_null_number(hass: HomeAssistant, report: Report) -> None:
         ).state
         == "unknown"
     )
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("fsv4044_mixing_valve_control_factor", 3),
+        ("fsv4045_mixing_valve_control_interval", 5),
+        ("fsv4046_mixing_valve_running_time", 12),
+    ],
+)
+async def test_integer_settings_write_integers(
+    hass: HomeAssistant, mock_nasa: MagicMock, key: str, value: int
+) -> None:
+    """Whole-number mixing valve settings are written as integers."""
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {"entity_id": entity_id(hass, "number", key), "value": value},
+        blocking=True,
+    )
+    call = mock_nasa.return_value.devices["200000"].write_attribute.await_args
+    assert call.kwargs == {"value": value, "mode": DataType.REQUEST}
+    assert isinstance(call.kwargs["value"], int)
