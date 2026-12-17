@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/pantherale0/ha-samsungehs/compare/v1.5.0...v1.6.0) (2026-12-17)
+
+
+### Features
+
+* expose DHW limits and installer settings (FSV 1051, 3021-3023, 40xx) ([#79](https://github.com/pantherale0/ha-samsungehs/issues/79)) ([0fd1851](https://github.com/pantherale0/ha-samsungehs/commit/0fd18510a1ab8694b016e71f917fc5aa1354344d))
+
 ## [1.5.0](https://github.com/pantherale0/ha-samsungehs/compare/v1.4.0...v1.5.0) (2026-12-10)
 
 
