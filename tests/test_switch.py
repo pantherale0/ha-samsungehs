@@ -16,7 +16,13 @@ pytestmark = [pytest.mark.usefixtures("integration"), pytest.mark.platforms("swi
     [("turn_on", "01", "on"), ("turn_off", "00", "off")],
 )
 @pytest.mark.parametrize(
-    ("key", "message_id"), [("quiet_mode", 0x4046), ("outing_mode", 0x406D)]
+    ("key", "message_id"),
+    [
+        ("quiet_mode", 0x4046),
+        ("outing_mode", 0x406D),
+        ("fsv4023_cold_weather_compensation", 0x40A1),
+        ("fsv4061_zone_control_application", 0x411A),
+    ],
 )
 async def test_switch(
     hass: HomeAssistant,

@@ -24,6 +24,18 @@ from pysamsungnasa.protocol.enum import (
     InFsv2093 as InFsv2093Enum,
 )
 from pysamsungnasa.protocol.enum import (
+    InFsv4011 as InFsv4011Enum,
+)
+from pysamsungnasa.protocol.enum import (
+    InFsv4021 as InFsv4021Enum,
+)
+from pysamsungnasa.protocol.enum import (
+    InFsv4022 as InFsv4022Enum,
+)
+from pysamsungnasa.protocol.enum import (
+    InFsv4041 as InFsv4041Enum,
+)
+from pysamsungnasa.protocol.enum import (
     InFsv4051 as InFsv4051Enum,
 )
 from pysamsungnasa.protocol.enum import (
@@ -36,6 +48,10 @@ from pysamsungnasa.protocol.factory.messages.indoor import (
     InFsv2092UseThermostat2,
     InFsv2093,
     InFsv3042,
+    InFsv4011,
+    InFsv4021,
+    InFsv4022,
+    InFsv4041,
     InFsv4051,
     InFsv4053,
 )
@@ -64,6 +80,10 @@ class SamsungEHSSelectKey(StrEnum):
     DHW_DISINFECTION_DAY_OF_WEEK = "dhw_disinfection_day_of_week"
     PWM_PUMP_MODE = "pwm_pump_mode"
     INVERTER_PUMP_CONTROL_FACTOR = "inverter_pump_control_factor"
+    FSV4011_HEAT_DHW_PRIORITY = "fsv4011_heat_dhw_priority"
+    FSV4021_BACKUP_HEATER_APPLICATION = "fsv4021_backup_heater_application"
+    FSV4022_BUH_BSH_PRIORITY = "fsv4022_buh_bsh_priority"
+    FSV4041_MIXING_VALVE_APPLICATION = "fsv4041_mixing_valve_application"
     DHW_SUPPLY_RATIO = "dhw_supply_ratio"
 
 
@@ -132,6 +152,34 @@ SELECTS: tuple[SamsungEHSSelectEntityDescription, ...] = (
         translation_key=SamsungEHSSelectKey.INVERTER_PUMP_CONTROL_FACTOR,
         message=InFsv4053,
         options=InFsv4053Enum,
+        requires_read=True,
+    ),
+    SamsungEHSSelectEntityDescription(
+        key=SamsungEHSSelectKey.FSV4011_HEAT_DHW_PRIORITY,
+        translation_key=SamsungEHSSelectKey.FSV4011_HEAT_DHW_PRIORITY,
+        message=InFsv4011,
+        options=InFsv4011Enum,
+        requires_read=True,
+    ),
+    SamsungEHSSelectEntityDescription(
+        key=SamsungEHSSelectKey.FSV4021_BACKUP_HEATER_APPLICATION,
+        translation_key=SamsungEHSSelectKey.FSV4021_BACKUP_HEATER_APPLICATION,
+        message=InFsv4021,
+        options=InFsv4021Enum,
+        requires_read=True,
+    ),
+    SamsungEHSSelectEntityDescription(
+        key=SamsungEHSSelectKey.FSV4022_BUH_BSH_PRIORITY,
+        translation_key=SamsungEHSSelectKey.FSV4022_BUH_BSH_PRIORITY,
+        message=InFsv4022,
+        options=InFsv4022Enum,
+        requires_read=True,
+    ),
+    SamsungEHSSelectEntityDescription(
+        key=SamsungEHSSelectKey.FSV4041_MIXING_VALVE_APPLICATION,
+        translation_key=SamsungEHSSelectKey.FSV4041_MIXING_VALVE_APPLICATION,
+        message=InFsv4041,
+        options=InFsv4041Enum,
         requires_read=True,
     ),
 )
